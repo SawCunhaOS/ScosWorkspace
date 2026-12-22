@@ -1,0 +1,97 @@
+# Stories do Epic 1, na ordem de construção. Migrado de epics.md (v6).
+
+[[entry]]
+id = 1
+type = "story"
+title = "Consulta de `layout` ponta a ponta com envelope de confiança"
+description = "Consulta de `layout` ponta a ponta com envelope de confiança. Entrega: chamar `python3 ferramentas/scos-map/scos-map-query.py layout <projeto> <módulo>`. Objetivo: eu receba o pacote base, as áreas e os entry points de um módulo em poucas linhas, com o estado de confiança do fato, sem abrir o `layout.json` inteiro."
+verify = "Quando o agente roda `layout <projeto> <módulo>`: a saída traz, nesta ordem: o cabeçalho `# confianca=… estado=… gerado=…`, uma seção `## … (m de t)` por tipo de dado (pacote base, áreas e entry points) e a última linha `# <n> de <M> linhas casam | fontes: …/layout.json`."
+covers = ["R3", "R4", "R7"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "1-1-consulta-de-layout-ponta-a-ponta-com-envelope-de-confiança"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Teto de saída e flags comuns"
+description = "Teto de saída e flags comuns. Entrega: que nenhuma consulta devolva mais que um teto de linhas e bytes, a menos que eu peça. Objetivo: uma consulta quente não consuma meu contexto."
+verify = "Quando a consulta roda sem flags: a saída traz no máximo 50 linhas e 6.000 bytes de dados (cabeçalho, limitação, títulos de seção e rodapé não contam), na ordem do fato, sem reordenar."
+covers = ["R2", "R4", "R6"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "1-2-teto-de-saída-e-flags-comuns"
+
+[[entry]]
+id = 3
+type = "story"
+title = "Log de custo por chamada"
+description = "Log de custo por chamada. Entrega: um registro append-only de bytes e linhas de cada invocação. Objetivo: a economia prometida seja verificável ao longo do tempo."
+verify = "Quando `render.emitir(...)` escreve a saída: acrescenta ao `.scos-map-query.log`, na raiz do workspace e fora de `.scos-map/`, um registro TSV `ts_utc, subcomando, projeto, modulo, bytes_stdout_utf8, linhas_stdout, codigo, schema_versao` (`-` para o desconhecido), em uma única chamada de escrita em modo append (AD-9)."
+covers = ["R5"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "1-3-log-de-custo-por-chamada"
+
+[[entry]]
+id = 4
+type = "story"
+title = "Consulta de `config` e `docs`"
+description = "Consulta de `config` e `docs`. Entrega: listar arquivos de configuração e documentação por prefixo ou termo. Objetivo: eu ache onde mora a config ou a doc sem abrir `config.json` (≈142KB) nem `docs.json`."
+verify = "Quando o agente roda `config <projeto> <módulo>`: a saída traz `path \\t bytes` por arquivo, valores nunca aparecem, e `--prefixo` filtra por prefixo de `path`."
+covers = ["R1", "R2", "R3"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "1-4-consulta-de-config-e-docs"
+
+[[entry]]
+id = 5
+type = "story"
+title = "Consulta de `reactor` e `gerenciadas`"
+description = "Consulta de `reactor` e `gerenciadas`. Entrega: ver as fronteiras entre módulos e as versões que a BOM gerencia. Objetivo: eu decida dependências sem ler `_reactor.json` nem `gerenciadas.tsv`."
+verify = "Quando o agente roda `reactor <projeto>`: a saída traz `id \\t tipo` por módulo e `de -> para (scope)` por aresta interna, em seções separadas, na ordem do fato."
+covers = ["R1", "R2"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "1-5-consulta-de-reactor-e-gerenciadas"
+
+[[entry]]
+id = 6
+type = "story"
+title = "Consulta de `arquivos` com a suíte `awk` congelada"
+description = "Consulta de `arquivos` com a suíte `awk` congelada. Entrega: filtrar `files.tsv` por módulo, tipo e número de commits. Objetivo: eu ache arquivos quentes ou de um módulo sem rodar `awk` sobre o TSV inteiro."
+verify = "Quando o agente roda `arquivos <projeto>` sem filtro: a saída traz `path \\t kind \\t module \\t commits_90d`, limitada pelo teto de FR-9, com `# aviso:` \"histórico de arquivo não está no mapa\"."
+covers = ["R2", "R6"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "1-6-consulta-de-arquivos-com-a-suíte-awk-congelada"
+
+[[entry]]
+id = 7
+type = "story"
+title = "Consulta de `deps` com união de transitivas"
+description = "Consulta de `deps` com união de transitivas. Entrega: consultar as dependências de um módulo juntando diretas e transitivas. Objetivo: eu nunca conclua \"não usa X\" a partir de só uma das tabelas."
+verify = "Quando o agente roda `deps <projeto> <módulo>`: a saída une as duas fontes, com linhas `ga \\t versão \\t scope \\t origem` e a marca `[transitiva]`, e o `_transitivas_comuns.tsv` é lido uma vez, em seção própria `transitivas` (AD-3)."
+covers = ["R2"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "1-7-consulta-de-deps-com-união-de-transitivas"
+
+[[entry]]
+id = 8
+type = "story"
+title = "Guardas de qualidade e benchmark SM-1 (Q1–Q6)"
+description = "Guardas de qualidade e benchmark SM-1 (Q1–Q6). Entrega: testes que provem teto, versão mínima, latência e o benchmark contra o CLI real. Objetivo: a promessa de economia e de confiança seja verificável de forma automática."
+verify = "Quando o teste roda as perguntas Q1 a Q6 contra o CLI real: cada resposta é conferida por contagem independente de linhas e por conteúdo esperado, não só por substring."
+covers = ["R4", "R7", "R8"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "1-8-guardas-de-qualidade-e-benchmark-sm-1-q1-q6"

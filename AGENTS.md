@@ -31,13 +31,15 @@ Organization que precisem de uma mudança recente dela).
 | `SawCunhaOS-Foundation/` | `SawCunhaOS/SawCunhaOS-Foundation` | Biblioteca fundacional Java (auditoria, privacidade/masking LGPD, tratamento de exceção RFC 9457, idempotência, cache, utils) consumida pelos demais projetos |
 | `SawCunhaOS-Flow/` | `SawCunhaOS/SawCunhaOS-Flow` (artifactId `flow`) | O produto: motor de identidade/organização/governança de acesso de um ISP. Módulos com código real: `organization` (principal), `security`, `audit`, `infrastructure`; `notification` e `geotemporal` são esqueleto |
 
-**Artefatos BMAD — só no workspace.** A instalação (`_bmad/`, skills em `.claude/`) e os artefatos
-(`_bmad-output/`) moram só aqui; os três repos **não** guardam artefato BMAD (sem `_bmad*`, sem blocos
-gerenciados pelo BMAD). Uma subpasta por projeto em `_bmad-output/<projeto>/` (hoje só
-`SawCunhaOS-Foundation/`); o projeto ativo é definido pelos caminhos em `_bmad/{bmm,tea,core}/config.yaml`
-e `_bmad/custom/config.toml` — trocar de projeto é editar esses caminhos; reinstalar o BMAD regrava os
-`*.yaml` (responda com os caminhos por projeto). Caminhos de código citados nas stories são relativos à
-raiz do repo do projeto. Os artefatos BMAD antigos do Flow (Organization) estão só no histórico dele:
+**Artefatos BMAD — só no workspace.** A instalação do BMAD v7 (`_bmad/`, skills em `.claude/`) e os
+artefatos (`_bmad-output/`) moram só aqui; os três repos **não** guardam artefato BMAD (sem `_bmad*`, sem
+blocos gerenciados pelo BMAD). Cada projeto é uma pasta `_bmad-output/initiative-<slug>/`, com PRD,
+arquitetura e a árvore `tickets/` (epics e stories; o status fica no `story-*-plan.md`). Hoje:
+`initiative-sawcunhaos-foundation/` e `initiative-scos-map-query/`. A iniciativa ativa está em
+`_bmad/custom/config.toml`; para trocar, peça ao agente BMAD (`bmad`). Idioma e regras do workspace para as
+skills ficam em `_bmad/custom/rules.toml`. Não edite `_bmad/config.toml`: o setup regrava. Caminhos de
+código citados nas stories são relativos à raiz do repo do projeto. O original da v6 está em
+`initiative-*/archive-v6/`. Os artefatos BMAD antigos do Flow (Organization) estão só no histórico dele:
 `git -C SawCunhaOS-Flow show e56929b^:_bmad-output/<arquivo>`.
 
 Cada repo já tem sua própria documentação detalhada — **prefira consultá-la a re-derivar do código**:

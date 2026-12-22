@@ -1,0 +1,25 @@
+# Stories do Epic 2, na ordem de construção. Migrado de epics.md (v6).
+
+[[entry]]
+id = 1
+type = "story"
+title = "Consulta `conflitos`"
+description = "Consulta `conflitos`. Entrega: listar as bibliotecas com versões divergentes entre os três repositórios. Objetivo: eu investigue conflitos sem carregar `workspace.json` inteiro."
+verify = "Quando o agente roda `conflitos` (sem projeto, `ESCOPO=workspace`): a saída traz uma linha por biblioteca (`ga \\t versão:repositórios | …`), equivalente em conteúdo ao fato."
+covers = ["R1", "R3"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "2-1-consulta-conflitos"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Consulta `snapshots`"
+description = "Consulta `snapshots`. Entrega: saber se os `-SNAPSHOT` do `~/.m2` estão atrás do repositório produtor. Objetivo: eu decida se preciso rodar `mvn clean install` antes de buildar a Organization."
+verify = "Quando o agente roda `snapshots`: a saída traz uma linha por repositório produtor (`produtor \\t N jar(s) \\t estados \\t max_atraso \\t ação recomendada`), agrupada."
+covers = ["R2", "R3"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "2-2-consulta-snapshots"

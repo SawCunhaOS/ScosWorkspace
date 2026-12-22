@@ -1,0 +1,193 @@
+# Stories do Epic 4, na ordem de construção. Migrado de epics.md (v6).
+
+[[entry]]
+id = 1
+type = "story"
+title = "Diagnosticar o gate mecânico de Javadoc via Checkstyle"
+description = "Diagnosticar o gate mecânico de Javadoc via Checkstyle. Entrega: confirmar, sem ativar nada globalmente ainda, se o Checkstyle realmente falharia o build para API pública sem Javadoc. Objetivo: saber se a Story 4.16 (ativação final) vai precisar corrigir a amarração do `goal=check` ou só ligar o `failOnViolation`."
+verify = "Quando `mvn -Panalyze verify` é executado isoladamente num módulo de teste/scratch com um método público sem Javadoc introduzido de propósito: o resultado (build falha ou não) é documentado como diagnóstico."
+covers = ["R1"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "4-1-diagnosticar-o-gate-mecânico-de-javadoc-via-checkstyle"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Documentar o módulo `core`"
+description = "Documentar o módulo `core`. Entrega: Javadoc completo, comentários onde a lógica não é óbvia, README e diagrama de fluxo. Objetivo: entender o contrato sem ler a implementação."
+verify = "Quando a documentação é adicionada: toda API pública tem Javadoc, decisões não-óbvias têm comentário inline, e o README traz diagrama Mermaid do fluxo típico de uso."
+covers = ["R1"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "4-2-documentar-o-módulo-core"
+
+[[entry]]
+id = 3
+type = "story"
+title = "Documentar o módulo `audit-api`"
+description = "Documentar o módulo `audit-api`. Entrega: saber pelo README que este artefato não executa nada sozinho. Objetivo: não integrá-lo sem a implementação correspondente."
+verify = "Quando a documentação é adicionada: o README abre com \"este artefato não executa nada; a implementação é `scos-foundation-audit`\" e traz diagrama Mermaid do fluxo típico de uso."
+covers = ["R1"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "4-3-documentar-o-módulo-audit-api"
+
+[[entry]]
+id = 4
+type = "story"
+title = "Documentar o módulo `jdempotent-api`"
+description = "Documentar o módulo `jdempotent-api`. Entrega: saber pelo README que este artefato não executa nada sozinho. Objetivo: não integrá-lo sem a implementação correspondente."
+verify = "Quando a documentação é adicionada: o README abre com \"este artefato não executa nada; a implementação é `scos-foundation-jdempotent`\" e traz diagrama Mermaid do fluxo típico de uso."
+covers = ["R1"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "4-4-documentar-o-módulo-jdempotent-api"
+
+[[entry]]
+id = 5
+type = "story"
+title = "Documentar o módulo `validation-api`"
+description = "Documentar o módulo `validation-api`. Entrega: saber pelo README que este artefato não executa nada sozinho. Objetivo: não integrá-lo sem a implementação correspondente."
+verify = "Quando a documentação é adicionada: o README abre com \"este artefato não executa nada; a implementação é `scos-foundation-validation`\" e traz diagrama Mermaid do fluxo típico de uso."
+covers = ["R1"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "4-5-documentar-o-módulo-validation-api"
+
+[[entry]]
+id = 6
+type = "story"
+title = "Documentar o módulo `archtest`"
+description = "Documentar o módulo `archtest`. Entrega: um README explicando o propósito do módulo. Objetivo: saber onde adicionar uma nova regra ArchUnit cross-módulo."
+verify = "Quando a documentação é adicionada: o README explica o propósito (regras ArchUnit cross-módulo, sem código de produção) e lista as regras existentes."
+covers = ["R1"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "4-6-documentar-o-módulo-archtest"
+
+[[entry]]
+id = 7
+type = "story"
+title = "Documentar o módulo `spring`"
+description = "Documentar o módulo `spring`. Entrega: Javadoc, README e diagrama de fluxo. Objetivo: entender como `ScosRule` se integra à minha aplicação."
+verify = "Quando a documentação é adicionada: toda API pública tem Javadoc, decisões não-óbvias têm comentário inline, e o README traz diagrama Mermaid do fluxo típico de uso."
+covers = ["R1"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "4-7-documentar-o-módulo-spring"
+
+[[entry]]
+id = 8
+type = "story"
+title = "Documentar o módulo `validation`"
+description = "Documentar o módulo `validation`. Entrega: Javadoc, README e diagrama de fluxo. Objetivo: entender o contrato de `Cpf`/`Cnpj`/`Email`/`TaxIdentifier`."
+verify = "Quando a documentação é adicionada: toda API pública tem Javadoc, decisões não-óbvias têm comentário inline, e o README traz diagrama Mermaid do fluxo típico de uso."
+covers = ["R1"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "4-8-documentar-o-módulo-validation"
+
+[[entry]]
+id = 9
+type = "story"
+title = "Documentar o módulo `cache`"
+description = "Documentar o módulo `cache`. Entrega: Javadoc, README e diagrama de fluxo. Objetivo: entender a configuração de `PolymorphicRedisSerializer`."
+verify = "Quando a documentação é adicionada: toda API pública tem Javadoc, decisões não-óbvias têm comentário inline, e o README traz diagrama Mermaid do fluxo típico de uso."
+covers = ["R1"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "4-9-documentar-o-módulo-cache"
+
+[[entry]]
+id = 10
+type = "story"
+title = "Documentar o módulo `jpa`"
+description = "Documentar o módulo `jpa`. Entrega: Javadoc, README e diagrama de fluxo. Objetivo: entender `SpecificationRepository`/`BaseEntity`."
+verify = "Quando a documentação é adicionada: toda API pública tem Javadoc, decisões não-óbvias têm comentário inline, e o README traz diagrama Mermaid do fluxo típico de uso."
+covers = ["R1"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "4-10-documentar-o-módulo-jpa"
+
+[[entry]]
+id = 11
+type = "story"
+title = "Documentar o módulo `web`"
+description = "Documentar o módulo `web`. Entrega: Javadoc, README e diagrama de fluxo. Objetivo: entender como `ScosController` e o tratamento de erro se conectam."
+verify = "Quando a documentação é adicionada: toda API pública tem Javadoc, decisões não-óbvias têm comentário inline, e o README traz diagrama Mermaid do fluxo típico de uso."
+covers = ["R1"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "4-11-documentar-o-módulo-web"
+
+[[entry]]
+id = 12
+type = "story"
+title = "Documentar o módulo `feign`"
+description = "Documentar o módulo `feign`. Entrega: Javadoc, README e diagrama de fluxo. Objetivo: entender `JacksonEncoderCustom`/`DecoderCustom`."
+verify = "Quando a documentação é adicionada: toda API pública tem Javadoc, decisões não-óbvias têm comentário inline, e o README traz diagrama Mermaid do fluxo típico de uso."
+covers = ["R1"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "4-12-documentar-o-módulo-feign"
+
+[[entry]]
+id = 13
+type = "story"
+title = "Documentar o módulo `jdempotent`"
+description = "Documentar o módulo `jdempotent`. Entrega: Javadoc, README e diagrama de sequência do fluxo de aquisição de lock. Objetivo: entender a garantia real sob fail-open."
+verify = "Quando a documentação é completada: toda API pública tem Javadoc, decisões não-óbvias têm comentário inline, e o README traz diagrama de sequência Mermaid do fluxo `tryAcquire` → `Lease` → fail-open."
+covers = ["R1"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "4-13-documentar-o-módulo-jdempotent"
+
+[[entry]]
+id = 14
+type = "story"
+title = "Documentar o módulo `audit`"
+description = "Documentar o módulo `audit`. Entrega: um diagrama de fluxo de uso. Objetivo: entender o fluxo sem ler o código."
+verify = "Quando o diagrama Mermaid é adicionado ao README: o README passa a ter o diagrama do fluxo típico de uso."
+covers = ["R1"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "4-14-documentar-o-módulo-audit"
+
+[[entry]]
+id = 15
+type = "story"
+title = "Documentar o módulo `privacy`"
+description = "Documentar o módulo `privacy`. Entrega: o perfil `analyze` ligado e um diagrama de fluxo de uso. Objetivo: ter o mesmo piso de qualidade dos demais módulos."
+verify = "Quando o perfil `analyze` é ligado e o diagrama Mermaid é adicionado ao README: o Checkstyle passa a cobrir `privacy` e o README tem o diagrama do fluxo típico de uso."
+covers = ["R1"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "4-15-documentar-o-módulo-privacy"
+
+[[entry]]
+id = 16
+type = "story"
+title = "Ativar globalmente o gate mecânico de Checkstyle"
+description = "Ativar globalmente o gate mecânico de Checkstyle. Entrega: o build do reactor inteiro falhe para qualquer API pública sem Javadoc. Objetivo: o piso de documentação seja garantido mecanicamente, não só por checagem manual, dali em diante."
+verify = "Quando o `failOnViolation=true` é ativado no `pluginManagement` do POM pai (corrigindo a amarração do `goal=check` primeiro, se o diagnóstico da Story 4.1 tiver apontado que não estava amarrado): `mvn -Panalyze verify` falha o build do reactor inteiro para qualquer método/tipo público sem Javadoc introduzido dali em diante."
+covers = ["R1"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "4-16-ativar-globalmente-o-gate-mecânico-de-checkstyle"

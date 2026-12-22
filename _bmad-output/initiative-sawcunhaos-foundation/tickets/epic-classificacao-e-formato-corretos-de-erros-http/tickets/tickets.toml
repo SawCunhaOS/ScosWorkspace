@@ -1,0 +1,121 @@
+# Stories do Epic 2, na ordem de construção. Migrado de epics.md (v6).
+
+[[entry]]
+id = 1
+type = "story"
+title = "Corrigir o handler de acesso negado (403)"
+description = "Corrigir o handler de acesso negado (403). Entrega: uma negação de autorização real responda `403`. Objetivo: não receber `500` num erro que na verdade é de permissão."
+verify = "Quando o teste é escrito e falha antes da correção: o handler passa a capturar `AccessDeniedException` e responde `403`."
+covers = ["R1", "R11"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "2-1-corrigir-o-handler-de-acesso-negado-403"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Corrigir o handler de validação para parâmetro simples (400)"
+description = "Corrigir o handler de validação para parâmetro simples (400). Entrega: uma violação em `@RequestParam @Min(1) int page` responda `400`. Objetivo: não receber `500` por uma exceção não tratada."
+verify = "Quando o teste é escrito e falha antes da correção: o handler passa a iterar sobre `getBeanResults()` e `getValueResults()` e responde `400`."
+covers = ["R2", "R11"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "2-2-corrigir-o-handler-de-validação-para-parâmetro-simples-400"
+
+[[entry]]
+id = 3
+type = "story"
+title = "Retornar 501 para funcionalidade não implementada"
+description = "Retornar 501 para funcionalidade não implementada. Entrega: uma rota marcada como não implementada responda `501`. Objetivo: distinguir isso de um erro genérico de servidor."
+verify = "Quando o handler processa a exceção: a resposta é `501` em vez do `500` genérico atual."
+covers = ["R7"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "2-3-retornar-501-para-funcionalidade-não-implementada"
+
+[[entry]]
+id = 4
+type = "story"
+title = "Padronizar log por faixa de status HTTP"
+description = "Padronizar log por faixa de status HTTP. Entrega: erros `4xx` logem em `WARN` sem stack trace e `5xx` em `ERROR` com stack trace. Objetivo: não poluir alertas com ruído de erro de cliente."
+verify = "Quando cada uma é tratada pelo handler: `4xx` loga em `WARN` sem stack trace, `5xx` em `ERROR` com stack trace, e `ScosNoContentException` (204) em `DEBUG`."
+covers = ["R8"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "2-4-padronizar-log-por-faixa-de-status-http"
+
+[[entry]]
+id = 5
+type = "story"
+title = "Corrigir a resolução de título de erro para Jackson 3"
+description = "Corrigir a resolução de título de erro para Jackson 3. Entrega: uma mensagem de erro correta mesmo com Jackson 3. Objetivo: não receber um título genérico ou quebrado."
+verify = "Quando o teste falha (regex desatualizado) ou passa: `resolveTitle` passa a navegar a causa (`InvalidFormatException`/`MismatchedInputException.getPath()`) em vez de usar regex."
+covers = ["R6"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "2-5-corrigir-a-resolução-de-título-de-erro-para-jackson-3"
+
+[[entry]]
+id = 6
+type = "story"
+title = "Corrigir `resolveTitle` para não usar try/catch como controle de fluxo"
+description = "Corrigir `resolveTitle` para não usar try/catch como controle de fluxo. Entrega: receber o título de erro traduzido mesmo quando o `LocaleService` falha. Objetivo: não ver um literal em inglês (\"Business Error\") numa API em PT-BR."
+verify = "Quando o teste é escrito e falha antes da correção: `LocaleService` ganha `getMessageOrDefault(code, default)`, com o default vindo de `ExceptionCode.getTitle()`."
+covers = ["R10", "R11"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "2-6-corrigir-resolvetitle-para-não-usar-try-catch-como-controle"
+
+[[entry]]
+id = 7
+type = "story"
+title = "Unificar o formato de erro em `handleExceptionInternal`, incluindo 404 nativo"
+description = "Unificar o formato de erro em `handleExceptionInternal`, incluindo 404 nativo. Entrega: receber o mesmo formato de erro (`ScosProblemDetails`) em qualquer situação, inclusive rota inexistente. Objetivo: não precisar tratar dois formatos diferentes."
+verify = "Quando o teste é escrito e falha antes da correção: `handleExceptionInternal` é sobrescrito para unificar o formato em todos os casos, incluindo 404 de rota inexistente."
+covers = ["R5", "R11"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "2-7-unificar-o-formato-de-erro-em-handleexceptioninternal-inclui"
+
+[[entry]]
+id = 8
+type = "story"
+title = "Mover o contrato de domínio do `exception` para o `core`"
+description = "Mover o contrato de domínio do `exception` para o `core`. Entrega: exceções de domínio não dependam de Spring. Objetivo: `core` continue sem essa dependência."
+verify = "Quando essas classes são movidas para o módulo `core` (criado no Epic 1): `core` continua compilando sem `org.springframework` no classpath."
+covers = ["R3"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "2-8-mover-o-contrato-de-domínio-do-exception-para-o-core"
+
+[[entry]]
+id = 9
+type = "story"
+title = "Mover a tradução HTTP do `exception` para o `web` e registrar via autoconfiguração"
+description = "Mover a tradução HTTP do `exception` para o `web` e registrar via autoconfiguração. Entrega: o tratamento de erro HTTP seja ativado automaticamente ao importar o módulo `web`. Objetivo: não precisar de código de integração manual."
+verify = "Quando são movidos para o módulo `web` (criado no Epic 1) e registrados via `AutoConfiguration.imports`: o handler é ativado por padrão via `@ConditionalOnProperty(scos.web.error-handler.enabled, matchIfMissing=true)` e ordenado com `@Order(Ordered.LOWEST_PRECEDENCE)`."
+covers = ["R3", "R4"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "2-9-mover-a-tradução-http-do-exception-para-o-web-e-registrar-vi"
+
+[[entry]]
+id = 10
+type = "story"
+title = "Consolidar a constante `MDC_REQUEST_ID` no `core`"
+description = "Consolidar a constante `MDC_REQUEST_ID` no `core`. Entrega: uma única fonte para a constante de correlação de log. Objetivo: eliminar duplicidade entre `web` e `core`."
+verify = "Quando a constante é consolidada em um único ponto no módulo `core`: ambas as classes em `web` referenciam a mesma constante do `core`, sem duplicação."
+covers = ["R9"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "2-10-consolidar-a-constante-mdc_request_id-no-core"

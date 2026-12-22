@@ -1,0 +1,23 @@
+# Regras do time aplicadas às skills do BMAD.
+
+[[rules]]
+id = "idioma-e-workspace-agent"
+match = "bmad-*"
+surface = "agent"
+
+[rules.agent]
+persistent_facts = [
+  "Converse em português do Brasil e escreva os documentos em português do Brasil. Mantenha em inglês as chaves de frontmatter, os valores de status e os títulos de seção que as skills leem.",
+  "Este workspace agrupa três repositórios git independentes: sawcunha-open-system-bom, SawCunhaOS-Foundation e SawCunhaOS-Flow. Diga em cada ticket qual é o repositório alvo e rode build e git de dentro dele. Nunca grave artefatos do BMAD nesses repositórios.",
+]
+
+[[rules]]
+id = "idioma-e-workspace-workflow"
+match = "bmad-*"
+surface = "workflow"
+
+[rules.workflow]
+persistent_facts = [
+  "Converse em português do Brasil e escreva os documentos em português do Brasil. Mantenha em inglês as chaves de frontmatter, os valores de status e os títulos de seção que as skills leem.",
+  "Este workspace agrupa três repositórios git independentes: sawcunha-open-system-bom, SawCunhaOS-Foundation e SawCunhaOS-Flow. Diga em cada ticket qual é o repositório alvo e rode build e git de dentro dele. Nunca grave artefatos do BMAD nesses repositórios.",
+]
