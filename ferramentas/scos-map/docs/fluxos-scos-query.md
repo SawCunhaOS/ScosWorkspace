@@ -254,7 +254,7 @@ flowchart TD
 flowchart TD
     H["--help"] --> A{Argumentos}
     A -->|"nenhum"| G["Lista dos 13 subcomandos + PERGUNTA (do registro)"]
-    A -->|"&lt;subcomando&gt; --help"| SH["AJUDA do subcomando (≤ 1.500 B): sintaxe, flags, regras, exemplo real"]
+    A -->|"&lt;subcomando&gt; --help"| SH["AJUDA do subcomando (≤ 1.500 B): sintaxe, flags, regras, exemplo real, flags comuns"]
     A -->|"--help confianca / confianca --help / -h confianca"| CH["Legenda: confianca, estado, completude, desvios, base, nao_aplicavel (≤ 2.500 B)"]
     A -->|"tópico desconhecido"| ER["exit 2"]
     G --> NX["Escolher subcomando → &lt;subcomando&gt; --help se precisar de flags"]
