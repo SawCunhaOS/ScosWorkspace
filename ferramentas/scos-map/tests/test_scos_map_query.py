@@ -20,6 +20,7 @@ TEM_GIT = shutil.which("git") is not None
 sys.path.insert(0, str(RAIZ))
 
 from scos_map_query import fatos  # noqa: E402
+from scos_map_query.ajuda import FLAGS_COMUNS, completa  # noqa: E402
 from scos_map_query.cli import resolver  # noqa: E402
 from scos_map_query.comandos import arestas, bytecode as cmd_bytecode, layout  # noqa: E402
 from scos_map_query.comandos import arquivos_de_teste as cmd_tests  # noqa: E402
@@ -68,8 +69,8 @@ class TestLayout(BaseMapa):
     def test_help_e_ajuda_literal_sem_stderr(self):
         rc, out, err = consultar(self.mapa(), "layout", "--help")
         self.assertEqual((rc, err), (0, ""))
-        self.assertEqual(out, layout.AJUDA)
-        self.assertLessEqual(len(layout.AJUDA.encode()), 1500)
+        self.assertEqual(out, completa(layout.AJUDA))
+        self.assertLessEqual(len(completa(layout.AJUDA).encode()), 1500)
 
     def test_celula_com_tab_e_quebra_de_linha(self):
         lay = dict(fx.LAYOUT_APP, areas=[
@@ -447,9 +448,10 @@ class TestConfigDocs(BaseMapa):
         from scos_map_query.comandos import config, docs
         for m in (config, docs):
             self.assertTrue(3 <= len(m.EXEMPLO.splitlines()) <= 5, m.NOME)
-            self.assertLessEqual(len(m.AJUDA.encode()), 1500, m.NOME)
+            self.assertLessEqual(len(completa(m.AJUDA).encode()), 1500, m.NOME)
             rc, out, err = consultar(self.mapa(), m.NOME, "--help")
-            self.assertEqual((rc, out, err), (0, m.AJUDA, ""))
+            self.assertEqual((rc, out, err), (0, completa(m.AJUDA), ""))
+            self.assertEqual(out.count(FLAGS_COMUNS), 1, m.NOME)
 
 
 class TestArestas(BaseMapa):
@@ -516,8 +518,8 @@ class TestArestas(BaseMapa):
 
     def test_help_e_exemplo_real(self):
         rc, out, err = consultar(self.mapa(), "arestas", "--help")
-        self.assertEqual((rc, err, out), (0, "", arestas.AJUDA))
-        self.assertLessEqual(len(arestas.AJUDA.encode()), 1500)
+        self.assertEqual((rc, err, out), (0, "", completa(arestas.AJUDA)))
+        self.assertLessEqual(len(completa(arestas.AJUDA).encode()), 1500)
         self.assertTrue(3 <= len(arestas.EXEMPLO.splitlines()) <= 5)
         _, out, _ = self._rodar("--para", "br.com.scos.lib.Core")
         self.assertIn(arestas.EXEMPLO, out)
@@ -586,8 +588,8 @@ class TestTests(BaseMapa):
 
     def test_help_e_exemplo_real(self):
         rc, out, err = consultar(self.mapa(), "tests", "--help")
-        self.assertEqual((rc, err, out), (0, "", cmd_tests.AJUDA))
-        self.assertLessEqual(len(cmd_tests.AJUDA.encode()), 1500)
+        self.assertEqual((rc, err, out), (0, "", completa(cmd_tests.AJUDA)))
+        self.assertLessEqual(len(completa(cmd_tests.AJUDA).encode()), 1500)
         self.assertIn("nunca 'X esta testada'", cmd_tests.AJUDA)
         self.assertTrue(3 <= len(cmd_tests.EXEMPLO.splitlines()) <= 5)
         _, out, _ = self._rodar("--alvo", "foobean")
@@ -662,8 +664,8 @@ class TestBytecode(BaseMapa):
 
     def test_help_e_exemplo_real(self):
         rc, out, err = consultar(self.mapa(), "bytecode", "--help")
-        self.assertEqual((rc, err, out), (0, "", cmd_bytecode.AJUDA))
-        self.assertLessEqual(len(cmd_bytecode.AJUDA.encode()), 1500)
+        self.assertEqual((rc, err, out), (0, "", completa(cmd_bytecode.AJUDA)))
+        self.assertLessEqual(len(completa(cmd_bytecode.AJUDA).encode()), 1500)
         self.assertTrue(3 <= len(cmd_bytecode.EXEMPLO.splitlines()) <= 5)
         _, out, _ = self._rodar()
         self.assertIn(cmd_bytecode.EXEMPLO, out)
@@ -1016,7 +1018,7 @@ class TestHelpGeral(BaseMapa):
     def test_help_de_cada_subcomando_ate_1500_bytes(self):
         from scos_map_query.cli import _registro
         for n, m in _registro().items():
-            self.assertLessEqual(len(m.AJUDA.encode()), 1500, n)
+            self.assertLessEqual(len(completa(m.AJUDA).encode()), 1500, n)
 
     def test_help_cobre_regras_do_inventario(self):
         from scos_map_query.cli import _registro
@@ -1114,8 +1116,8 @@ class TestCallgraph(BaseMapa):
 
     def test_help(self):
         rc, out, err = consultar(self.mapa(), "callgraph", "--help")
-        self.assertEqual((rc, err, out), (0, "", cmd_cg.AJUDA))
-        self.assertLessEqual(len(cmd_cg.AJUDA.encode()), 1500)
+        self.assertEqual((rc, err, out), (0, "", completa(cmd_cg.AJUDA)))
+        self.assertLessEqual(len(completa(cmd_cg.AJUDA).encode()), 1500)
         self.assertTrue(3 <= len(cmd_cg.EXEMPLO.splitlines()) <= 5)
         _, out, _ = self._rodar("--de", self.DE)
         self.assertIn(cmd_cg.EXEMPLO, out)

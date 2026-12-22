@@ -93,7 +93,8 @@ workspace).
 
 ## Foco: a skill `scos-map`
 
-`scos-map` (`.claude/skills/scos-map/`) é o ponto focal deste workspace: um
+`scos-map` (`ferramentas/scos-map/`, acionado pelas skills `scos-query` e
+`scos-map-build`) é o ponto focal deste workspace: um
 **índice estrutural de repositório**, não um grafo de código nem substituto
 da leitura do código-fonte. Ele responde "onde mora o quê, com que
 configuração, com quais dependências e versões, e como os módulos se
@@ -165,47 +166,48 @@ dele abrir só os fatos que a pergunta exige — nunca todos de uma vez.
 
 ### Resultado atual deste workspace
 
-Última geração: `2026-09-09T22:10:41Z` (`scos-map workspace .`, tier 3
-solicitado). Regenere com `scos-map.py workspace . --only <projeto>` sempre
-que um projeto mudar significativamente — um fato "obsoleto" ainda responde,
-mas avisa que as fontes mudaram desde que foi gerado.
+Última geração: `2026-12-22T18:55:09Z` (`scos-map workspace . --tier 2 --compile --full`).
+Regenere com `scos-map.py workspace . --only <projeto>` sempre que um projeto
+mudar significativamente — um fato "obsoleto" ainda responde, mas avisa que as
+fontes mudaram desde que foi gerado.
 
 | Projeto | Arquivos | Fontes → Mapa | Redução | Tempo |
 |---|---:|---|---:|---:|
-| `SawCunhaOS-Flow` | 949 | 4,4 MB → 1,2 MB | 3,6× | 62,9 s |
-| `SawCunhaOS-Foundation` | 441 | 1,7 MB → 397 KB | 4,4× | 35,3 s |
-| `sawcunha-open-system-bom` | 24 | 93 KB → 13 KB | 7,1× | 1,8 s |
-| **Total** | **1414** | — | — | — |
+| `SawCunhaOS-Flow` | 957 | 4,2 MB → 1,0 MB | 4,1× | 232,6 s |
+| `SawCunhaOS-Foundation` | 455 | 1,8 MB → 375 KB | 5,0× | 180,7 s |
+| `sawcunha-open-system-bom` | 26 | 93 KB → 17 KB | 5,6× | 5,3 s |
+| **Total** | **1438** | — | — | — |
 
 **Conflitos de versão cruzados** (só visíveis comparando os três repos ao
 mesmo tempo — nenhum `index.json` individual enxerga isso sozinho):
 
-| Biblioteca | Em `SawCunhaOS-Flow` | Em `SawCunhaOS-Foundation` |
-|---|---|---|
-| `io.github.openfeign.querydsl:querydsl-apt` | gerenciada pelo BOM `jpa` | `7.6` (módulo `validation`) |
-| `org.apache.httpcomponents:httpclient` | `4.5.3` | `4.5.13` (módulo `jdempotent`) |
-| `org.jetbrains:annotations` | `13.0` | `17.0.0` (módulos `audit`, `jdempotent`) |
+| Biblioteca | Versões |
+|---|---|
+| `org.jetbrains:annotations` | `13.0` em 8 módulos do Flow; `17.0.0` em `flow-organization-boot` e em `jdempotent`, da Foundation |
+| `org.springframework.kafka:spring-kafka-bom` | `4.1.1` no Flow; `4.1.0` na BOM |
 
-**Outros achados** (tier 3 solicitado, mas indisponível em todos os módulos
-por falta de `java-callgraph.jar` no ambiente — resultado até tier 2):
+**Outros achados** (até o tier 2; o callgraph não rodou, por falta do
+`java-callgraph.jar`):
 
-- 1 ciclo de pacotes: `SawCunhaOS-Foundation/jdempotent` entre
-  `redis.configuration` e `redis.repository`.
-- 18 dependências declaradas e não usadas (predominantemente em
-  `SawCunhaOS-Flow/infrastructure` e `SawCunhaOS-Foundation/jdempotent`).
+- 2 ciclos de pacotes: `flow-organization-domain`, entre sete pacotes `internal`,
+  e `SawCunhaOS-Foundation/jdempotent`, entre `redis.configuration` e
+  `redis.repository`.
+- 29 dependências declaradas e não usadas (predominantemente em
+  `SawCunhaOS-Flow/infrastructure` e `SawCunhaOS-Flow/security/flow-security-starter`).
 - 0 dependências usadas e não declaradas.
-- 23 pontos de entrada, 34 lacunas de análise mapeadas.
+- 29 pontos de entrada, 208 lacunas de análise mapeadas.
 
 ### Comandos essenciais
 
 ```bash
-python3 .claude/skills/scos-map/scos-map.py status .          # já existe mapa? o que está obsoleto?
-python3 .claude/skills/scos-map/scos-map.py workspace .       # (re)gera o mapa dos 3 projetos + conflitos cruzados
-python3 .claude/skills/scos-map/scos-map.py workspace . --only SawCunhaOS-Foundation   # reprocessa só um projeto
-python3 .claude/skills/scos-map/scos-map.py workspace . --all # tier 3 completo, compila e usa Maven online
+python3 ferramentas/scos-map/scos-map.py status .          # já existe mapa? o que está obsoleto?
+python3 ferramentas/scos-map/scos-map.py workspace .       # (re)gera o mapa dos 3 projetos + conflitos cruzados
+python3 ferramentas/scos-map/scos-map.py workspace . --only SawCunhaOS-Foundation   # reprocessa só um projeto
+python3 ferramentas/scos-map/scos-map.py workspace . --all # tier 3 completo, compila e usa Maven online
+python3 ferramentas/scos-map/scos-map-query.py --help       # consulta: 13 subcomandos, um por tipo de pergunta
 ```
 
-Regras de uso, ao consultar o mapa via a skill: nunca ler todos os fatos "para
+Para perguntas, use a skill `scos-query`, que chama o `scos-map-query.py`. Regras de uso: nunca ler todos os fatos "para
 ter o quadro completo"; respeitar o nível de confiança de cada fato;
 `metodos_sem_chamador` do callgraph **não** é lista de código morto
 (endpoints HTTP, `@Scheduled` e `@EventListener` nunca têm chamador estático);

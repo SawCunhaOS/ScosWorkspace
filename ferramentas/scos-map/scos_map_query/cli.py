@@ -88,7 +88,7 @@ def _executar(argv, cwd, lidos, ctx):
         ctx["sub"] = argv[0]
     if any(a in ("-h", "--help") for a in argv):
         if argv and argv[0] in reg:
-            return reg[argv[0]].AJUDA.rstrip("\n")
+            return ajuda.completa(reg[argv[0]].AJUDA).rstrip("\n")
         topicos = [a for a in argv if a not in ("-h", "--help")]
         if topicos == ["confianca"]:
             return ajuda.CONFIANCA.rstrip("\n")

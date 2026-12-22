@@ -1,4 +1,15 @@
-"""`--help confianca`: legenda do envelope `# confianca=... estado=...` (FR-5)."""
+"""Textos de ajuda comuns: flags de todos os subcomandos e `--help confianca` (FR-5)."""
+
+FLAGS_COMUNS = """\
+Flags comuns: --limit N (linhas, padrao 50), --bytes N (padrao 6000), --all
+(sem teto; nao combina com --limit/--bytes), --base (de onde o dado saiu).
+"""
+
+
+def completa(texto):
+    """AJUDA de um subcomando com as flags comuns antes do exemplo."""
+    return texto.replace("Exemplo:\n", FLAGS_COMUNS + "Exemplo:\n", 1)
+
 
 CONFIANCA = """\
 Legenda do cabecalho `# confianca=C estado=E [completude=P] gerado=T`

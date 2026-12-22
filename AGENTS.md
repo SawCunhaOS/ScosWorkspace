@@ -56,9 +56,10 @@ de dependência ENTRE os três repos.
 
 ### Índice estrutural (scos-map)
 
-Duas skills locais (não são a skill global `graphify`): `scos-map` (`.claude/skills/scos-map/`) só
-consulta o mapa; `scos-map-build` (`.claude/skills/scos-map-build/`) gera e mantém. O gerador é
-`ferramentas/scos-map/scos-map.py` (testes em `ferramentas/scos-map/tests/`). Para perguntas sobre
+Três skills locais (não são a skill global `graphify`): `scos-query` (`.claude/skills/scos-query/`)
+responde perguntas pelo CLI `ferramentas/scos-map/scos-map-query.py`; `scos-map-build`
+(`.claude/skills/scos-map-build/`) gera e mantém o mapa; `scos-map` (`.claude/skills/scos-map/`) é só um
+ponteiro para as duas. O gerador é `ferramentas/scos-map/scos-map.py` (testes em `ferramentas/scos-map/tests/`). Para perguntas sobre
 **organização de código** — onde mora o quê, dependências e versões, configs, docs, fronteiras entre
 módulos — e não sobre o conteúdo de um arquivo específico já conhecido, consulte o índice em vez de
 grep bruto ou de reler tudo.
@@ -69,10 +70,10 @@ python3 ferramentas/scos-map/scos-map.py workspace .                   # (re)ger
 python3 ferramentas/scos-map/scos-map.py workspace . --only <projeto>  # reprocessa só um projeto
 ```
 
-Leitura: comece por `.scos-map/workspace.json` na raiz — lista os projetos e aponta o `index.json` de
-cada um; `conflitos_de_versao_cruzados` é o único fato que compara bibliotecas entre os repos. Dentro
-de um projeto, leia **apenas** `<repo>/.scos-map/index.json` e abra só os fatos que a pergunta exige.
-Roteamento pergunta → subcomando: skill `scos-query` (`.claude/skills/scos-query/SKILL.md`), tabela única.
+Leitura: consulte pelo CLI (`python3 ferramentas/scos-map/scos-map-query.py --help`). Abra o fato bruto só
+como último recurso: comece por `.scos-map/workspace.json` na raiz, que lista os projetos e aponta o
+`index.json` de cada um, e abra só os fatos que a pergunta exige. `conflitos` é a única consulta que
+compara bibliotecas entre os repos. Roteamento pergunta → subcomando: skill `scos-query` (`.claude/skills/scos-query/SKILL.md`), tabela única.
 
 Tier 1 (`scan`/`workspace` sem flag) cobre a maioria das perguntas de navegação, em segundos, sem
 build — é o suficiente para uso rotineiro. Só escale para `--tier 2` (exige `target/classes`; o
@@ -83,7 +84,7 @@ resumo de achados no fim.
 
 Respeite o campo `confianca`/`estado` de cada fato antes de afirmar algo ao usuário: `obsoleto`
 significa que o fonte mudou depois do fato ser gerado (regenere ou avise); `heuristica` é inferência
-por convenção de nome, confirme antes de afirmar. Detalhe completo: `.claude/skills/scos-map/SKILL.md`
+por convenção de nome, confirme antes de afirmar. Detalhe completo: `.claude/skills/scos-query/SKILL.md`
 (consulta) e `.claude/skills/scos-map-build/SKILL.md` (geração).
 
 ## Running and verifying
