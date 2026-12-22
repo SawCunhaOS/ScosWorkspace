@@ -1,0 +1,49 @@
+# Stories do Epic 4, na ordem de construção. Migrado de epics.md (v6).
+
+[[entry]]
+id = 1
+type = "story"
+title = "`--help` geral e `--help confianca`"
+description = "`--help` geral e `--help confianca`. Entrega: ler a legenda do envelope e a lista de subcomandos direto do CLI. Objetivo: a skill não precise carregar formato, exemplos nem legenda.\n\nCritérios originais:\n\nAs a agente (Claude Code),\nI want ler a legenda do envelope e a lista de subcomandos direto do CLI,\nSo that a skill não precise carregar formato, exemplos nem legenda.\n\n**Acceptance Criteria:**\n\n**Given** o registro dos módulos de `comandos/` (menos `_*.py`)\n**When** o agente roda `--help`\n**Then** lista os 13 subcomandos com a `PERGUNTA` de cada um, sem dispatch escrito à mão (AD-8).\n\n**Given** `--help confianca`\n**When** é lido\n**Then** traz a legenda de `confianca`, `estado` (incluindo `desconhecido`), `completude`, `desvios`, `base` e `nao_aplicavel` como resultado legítimo, em no máximo 2.500 bytes\n**And** o `--help` de cada subcomando tem no máximo 1.500 bytes, com teste.\n\n**Given** as regras do inventário que dependem do `--help` (`docs`, `arquivos`, `deps`, `conflitos`, `snapshots`, `tests`, `bytecode`, `callgraph`)\n**When** a suíte roda\n**Then** cada `--help` cobre as regras que o inventário do addendum atribui a ele."
+verify = "Quando o agente roda `--help`: lista os 13 subcomandos com a `PERGUNTA` de cada um, sem dispatch escrito à mão (AD-8)."
+covers = ["R2"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "4-1-help-geral-e-help-confianca"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Skill `scos-query` com a tabela única de roteamento"
+description = "Skill `scos-query` com a tabela única de roteamento. Entrega: uma skill curta que me diga qual subcomando chamar para cada pergunta. Objetivo: eu use o CLI primeiro e deixe `Read` do fato bruto como último recurso.\n\nCritérios originais:\n\nAs a agente (Claude Code),\nI want uma skill curta que me diga qual subcomando chamar para cada pergunta,\nSo that eu use o CLI primeiro e deixe `Read` do fato bruto como último recurso.\n\n**Acceptance Criteria:**\n\n**Given** `.claude/skills/scos-query/SKILL.md`\n**When** a suíte conta tamanho\n**Then** a descrição tem no máximo 300 caracteres e o corpo (sem frontmatter) no máximo 30 linhas e 2.000 caracteres\n**And** o corpo contém só: regra de chamar o CLI direto, comando literal (`python3 ferramentas/scos-map/scos-map-query.py <subcomando> ...`), a tabela de roteamento, o aviso de `--all` e uma linha para perguntas abertas (ler `index.json`, `_reactor.json` e o `layout.json` dos maiores módulos).\n\n**Given** a tabela de roteamento\n**When** o teste a compara com o registro\n**Then** tem exatamente 13 linhas, os `NOME` e as `PERGUNTA` do registro (`arestas` separada de `bytecode`), e divergência falha a suíte (AD-8)\n**And** linha sem subcomando só vale com exceção motivada na própria tabela\n**And** traz o aviso do tamanho dos fatos grandes (ex.: `config.json` ≈ 142KB) e o fallback `grep`/`awk` para TSV, nunca `Read` do TSV inteiro."
+verify = "Quando a suíte conta tamanho: a descrição tem no máximo 300 caracteres e o corpo (sem frontmatter) no máximo 30 linhas e 2.000 caracteres."
+covers = ["R1", "R2"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "4-2-skill-scos-query-com-a-tabela-única-de-roteamento"
+
+[[entry]]
+id = 3
+type = "story"
+title = "`scos-map` como ponteiro e teste de destino das regras"
+description = "`scos-map` como ponteiro e teste de destino das regras. Entrega: reduzir a skill `scos-map` a um ponteiro curto sem perder nenhuma regra. Objetivo: o custo de contexto caia e as regras de alto risco continuem entregues ao agente.\n\nCritérios originais:\n\nAs a mantenedor do workspace,\nI want reduzir a skill `scos-map` a um ponteiro curto sem perder nenhuma regra,\nSo that o custo de contexto caia e as regras de alto risco continuem entregues ao agente.\n\n**Acceptance Criteria:**\n\n**Given** `.claude/skills/scos-map/SKILL.md`\n**When** a suíte conta tamanho\n**Then** a descrição tem no máximo 300 caracteres e o corpo no máximo 30 linhas e 2.000 caracteres, apontando para `scos-query` e citando `status` do `scos-map.py`.\n\n**Given** o inventário do `SKILL.md` antigo (218 linhas) no addendum\n**When** o teste de inventário roda\n**Then** cobre todas as seções do `SKILL.md` antigo, cada uma com destino (CLI, `--help`, `scos-query`, `scos-map-build` ou descartada com motivo) e cada regra de \"Regras que evitam conclusão errada\" tem destino registrado\n**And** cada regra aparece na saída do subcomando (`# aviso:` ou `# limitacao:`) ou em uma das duas skills.\n\n**Given** as regras de alto risco (\"não usa X\", \"está testada\", \"está obsoleto\")\n**When** o teste de destino roda\n**Then** estar só no `--help` não basta: a regra aparece na saída do subcomando ou na skill."
+verify = "Quando a suíte conta tamanho: a descrição tem no máximo 300 caracteres e o corpo no máximo 30 linhas e 2.000 caracteres, apontando para `scos-query` e citando `status` do `scos-map.py`."
+covers = ["R2"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "4-3-scos-map-como-ponteiro-e-teste-de-destino-das-regras"
+
+[[entry]]
+id = 4
+type = "story"
+title = "Referências em `AGENTS.md` e `scos-map-build`, e métrica de sessão"
+description = "Referências em `AGENTS.md` e `scos-map-build`, e métrica de sessão. Entrega: que `AGENTS.md` e `scos-map-build` apontem para `scos-query` como skill de leitura. Objetivo: eu encontre a única tabela de roteamento e a adoção seja medida.\n\nCritérios originais:\n\nAs a agente (Claude Code),\nI want que `AGENTS.md` e `scos-map-build` apontem para `scos-query` como skill de leitura,\nSo that eu encontre a única tabela de roteamento e a adoção seja medida.\n\n**Acceptance Criteria:**\n\n**Given** o `AGENTS.md` da raiz\n**When** a story é fechada\n**Then** a tabela de roteamento sai e entra uma linha apontando para a skill `scos-query`, sem outras mudanças de conteúdo.\n\n**Given** a skill `scos-map-build`\n**When** a story é fechada\n**Then** só a referência na descrição muda, passando a apontar para `scos-query` como skill de leitura, e o restante fica intacto.\n\n**Given** o benchmark de sessão (Q1, Q5, Q6, Q7 e Q9, com a skill carregada uma vez, os `--help` usados e todas as saídas)\n**When** é executado\n**Then** o total fica em ≤ 10% do total da mesma sessão via `Read`, incluindo as 10,6KB do `SKILL.md` antigo no lado do `Read` (SM-C2)\n**And** o total contra o `grep` é registrado como informação, sem meta\n**And** o procedimento de verificação de SM-2 (20 perguntas em 5 sessões, por quem revisa) fica documentado para a pós-adoção."
+verify = "Quando a story é fechada: a tabela de roteamento sai e entra uma linha apontando para a skill `scos-query`, sem outras mudanças de conteúdo."
+covers = ["R1"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "4-4-referências-em-agents-md-e-scos-map-build-e-métrica-de-sessã"

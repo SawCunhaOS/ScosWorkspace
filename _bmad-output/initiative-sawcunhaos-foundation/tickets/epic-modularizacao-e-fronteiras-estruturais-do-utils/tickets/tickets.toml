@@ -1,0 +1,181 @@
+# Stories do Epic 1, na ordem de construção. Migrado de epics.md (v6).
+
+[[entry]]
+id = 1
+type = "story"
+title = "Congelar o inventário classe→módulo"
+description = "Congelar o inventário classe→módulo. Entrega: um inventário congelado de destino para cada uma das 71 classes de `utils`. Objetivo: nenhuma migração posterior deixe uma classe sem módulo de destino."
+verify = "Quando o inventário de destino é revisado: cada classe tem exatamente um módulo-alvo listado."
+covers = ["R6"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "1-1-congelar-o-inventário-classe-módulo"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Remover dependências mortas e obsoletas"
+description = "Remover dependências mortas e obsoletas. Entrega: remover bibliotecas sem uso real e substituir as com uso mínimo. Objetivo: reduzir a superfície de dependências transitivas antes de mover qualquer classe."
+verify = "Quando o build é executado após a limpeza: `bouncycastle`, `snakeyaml` e `mapstruct` não aparecem mais como dependências."
+covers = ["R5"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "1-2-remover-dependências-mortas-e-obsoletas"
+
+[[entry]]
+id = 3
+type = "story"
+title = "Migrar serialização JSON de Gson para Jackson"
+description = "Migrar serialização JSON de Gson para Jackson. Entrega: toda a base use Jackson em vez de Gson. Objetivo: eliminar duplicidade de serializadores antes da decomposição modular."
+verify = "Quando a migração é concluída: `GsonUtils` e os adapters são removidos."
+covers = ["R4"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "1-3-migrar-serialização-json-de-gson-para-jackson"
+
+[[entry]]
+id = 4
+type = "story"
+title = "Promover o perfil `analyze` (Checkstyle + ArchUnit) para `pluginManagement` do POM pai"
+description = "Promover o perfil `analyze` (Checkstyle + ArchUnit) para `pluginManagement` do POM pai. Entrega: o perfil `analyze` cubra 100% dos módulos a partir do POM pai. Objetivo: nenhum módulo novo nasça sem o gate mecânico."
+verify = "Quando ele é promovido a `pluginManagement` do POM pai: todo módulo do reactor (existente e futuro) herda o perfil sem precisar declará-lo individualmente."
+covers = ["R3"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "1-4-promover-o-perfil-analyze-checkstyle-archunit-para-pluginman"
+
+[[entry]]
+id = 5
+type = "story"
+title = "Criar módulos `*-api` e mover as anotações de contrato"
+description = "Criar módulos `*-api` e mover as anotações de contrato. Entrega: anotações `@Auditable`/`@Jdempotent*`/de validação disponíveis sem depender de implementação. Objetivo: poder anotar meu domínio sem carregar Spring/JPA."
+verify = "Quando `audit-api`, `jdempotent-api` e `validation-api` são criados: cada um contém apenas `@interface`/`enum`, sem dependência além de `jakarta.validation-api`."
+covers = ["R1", "R2", "R3"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "1-5-criar-módulos-api-e-mover-as-anotações-de-contrato"
+
+[[entry]]
+id = 6
+type = "story"
+title = "Criar o módulo `archtest` para regras cross-módulo"
+description = "Criar o módulo `archtest` para regras cross-módulo. Entrega: um módulo de teste dedicado para regras ArchUnit que citam mais de um módulo. Objetivo: nenhuma regra cross-módulo fique duplicada ou ausente."
+verify = "Quando o módulo `archtest` é criado (`scope=test`, sem código de produção, dependendo de todos os outros só para teste): ele compila e roda no perfil `analyze` do build do reactor."
+covers = ["R3"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "1-6-criar-o-módulo-archtest-para-regras-cross-módulo"
+
+[[entry]]
+id = 7
+type = "story"
+title = "Extrair o módulo `core`"
+description = "Extrair o módulo `core`. Entrega: um módulo `core` sem dependência de Spring/JPA/Servlet. Objetivo: importar `DateUtils`/`HashUtils` sem carregar o resto da stack."
+verify = "Quando o módulo é extraído em 2 commits separados (mover vs. ajustar comportamento): `core` compila sem `org.springframework`, `jakarta.persistence` ou `jakarta.servlet` no classpath."
+covers = ["R1", "R2", "R3"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "1-7-extrair-o-módulo-core"
+
+[[entry]]
+id = 8
+type = "story"
+title = "Extrair o módulo `spring`"
+description = "Extrair o módulo `spring`. Entrega: um módulo `spring` isolado. Objetivo: não herdar JPA/Servlet ao usar `ScosRule`."
+verify = "Quando o módulo é extraído em 2 commits separados: `spring` depende de `core` mas não importa `jakarta.servlet`, `jakarta.persistence` nem `spring.data`."
+covers = ["R1", "R2", "R3"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "1-8-extrair-o-módulo-spring"
+
+[[entry]]
+id = 9
+type = "story"
+title = "Extrair o módulo `validation`"
+description = "Extrair o módulo `validation`. Entrega: um módulo `validation` próprio. Objetivo: não carregar JPA completo só para validar um documento."
+verify = "Quando o módulo é extraído dependendo de `core` e `validation-api`, com `jakarta.persistence-api` como `provided`: `validation` compila e os testes dos value objects permanecem verdes."
+covers = ["R1"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "1-9-extrair-o-módulo-validation"
+
+[[entry]]
+id = 10
+type = "story"
+title = "Extrair o módulo `cache`"
+description = "Extrair o módulo `cache`. Entrega: um módulo `cache` isolado. Objetivo: não herdar JPA ao habilitar apenas cache."
+verify = "Quando o módulo `cache` é extraído dependendo apenas de `core`: `cache` compila isoladamente e os testes migrados permanecem verdes."
+covers = ["R1"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "1-10-extrair-o-módulo-cache"
+
+[[entry]]
+id = 11
+type = "story"
+title = "Extrair o módulo `jpa`"
+description = "Extrair o módulo `jpa`. Entrega: um módulo `jpa` isolado. Objetivo: não herdar Redis/Feign ao habilitar apenas persistência."
+verify = "Quando o módulo `jpa` é extraído dependendo de `core` e `validation`: `jpa` compila isoladamente e os testes migrados permanecem verdes."
+covers = ["R1"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "1-11-extrair-o-módulo-jpa"
+
+[[entry]]
+id = 12
+type = "story"
+title = "Extrair o módulo `web`"
+description = "Extrair o módulo `web`. Entrega: um módulo `web` com `@Cacheable` embutido. Objetivo: ligar controllers sem montar a integração manualmente."
+verify = "Quando o módulo `web` é extraído dependendo de `core`, `cache` e `privacy`: `web` compila isoladamente, `@Cacheable` funciona nas anotações `ScosRequestGET/POST/PUT/DELETE`, e os testes migrados permanecem verdes."
+covers = ["R1"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "1-12-extrair-o-módulo-web"
+
+[[entry]]
+id = 13
+type = "story"
+title = "Extrair o módulo `feign`"
+description = "Extrair o módulo `feign`. Entrega: um módulo `feign` dedicado. Objetivo: não herdar essa dependência ao usar só `web` ou `core`."
+verify = "Quando o módulo `feign` é extraído dependendo apenas de `core`: `feign` compila isoladamente e os testes migrados permanecem verdes."
+covers = ["R1"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "1-13-extrair-o-módulo-feign"
+
+[[entry]]
+id = 14
+type = "story"
+title = "Impor regras ArchUnit cross-módulo e remover `utils` do reactor"
+description = "Impor regras ArchUnit cross-módulo e remover `utils` do reactor. Entrega: o build falhe automaticamente se qualquer módulo violar a fronteira de dependência global. Objetivo: a decomposição não regrida silenciosamente."
+verify = "Quando as regras cross-módulo são adicionadas: o build falha se algum módulo além de uma aplicação consumidora depender de `web`."
+covers = ["R1", "R2", "R3"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "1-14-impor-regras-archunit-cross-módulo-e-remover-utils-do-reacto"
+
+[[entry]]
+id = 15
+type = "story"
+title = "Emitir log de inicialização por módulo de implementação"
+description = "Emitir log de inicialização por módulo de implementação. Entrega: um log `INFO` na subida de cada módulo de implementação informando quantas classes anotadas foram encontradas. Objetivo: detectar um módulo `-api` usado sem a implementação correspondente no classpath."
+verify = "Quando a aplicação sobe com o módulo de implementação correspondente presente: um log `INFO` é emitido contando quantas classes anotadas foram encontradas."
+covers = ["R7"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "1-15-emitir-log-de-inicialização-por-módulo-de-implementação"

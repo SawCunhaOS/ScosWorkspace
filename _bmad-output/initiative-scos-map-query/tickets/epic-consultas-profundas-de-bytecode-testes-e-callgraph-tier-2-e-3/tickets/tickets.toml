@@ -1,0 +1,49 @@
+# Stories do Epic 3, na ordem de construção. Migrado de epics.md (v6).
+
+[[entry]]
+id = 1
+type = "story"
+title = "Consulta `arestas`"
+description = "Consulta `arestas`. Entrega: listar as arestas de bytecode de um módulo filtrando por origem, destino ou pacote. Objetivo: eu saiba quem usa uma classe antes de alterá-la, sem abrir um TSV de 958KB."
+verify = "Quando o agente roda `arestas <projeto> <módulo> --para <classe>`: a saída traz `de \\t para \\t tipo \\t origem`, e `--de`, `--para` e `--pacote` filtram por classe ou prefixo."
+covers = ["R1", "R2"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "3-1-consulta-arestas"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Consulta `tests`"
+description = "Consulta `tests`. Entrega: saber como um módulo é testado. Objetivo: eu nunca afirme \"X está testada\" a partir do nome de um teste."
+verify = "Quando o agente roda `tests <projeto> <módulo>`: a saída traz o resumo (raízes varridas, arquivos, tipos, frameworks com `origem` `declarada` ou `inferida`, `cobertura` com o `estado` do fato), em seção `resumo`."
+covers = ["R1", "R3"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "3-2-consulta-tests"
+
+[[entry]]
+id = 3
+type = "story"
+title = "Consulta `bytecode`"
+description = "Consulta `bytecode`. Entrega: ver a higiene de dependências de um módulo a partir do bytecode. Objetivo: eu saiba o que o módulo usa sem declarar, sem tratar falso positivo como risco."
+verify = "Quando o agente roda `bytecode <projeto> <módulo>`: a saída traz o resumo com contagem por balde (`deps_usadas_ausentes_do_pom`, `deps_usadas_via_transitiva`, `deps_declaradas_sem_uso`, `deps_ignoradas_na_analise`), `frescor` e `transitivas_resolvidas`."
+covers = ["R1", "R4"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "3-3-consulta-bytecode"
+
+[[entry]]
+id = 4
+type = "story"
+title = "Consulta `callgraph`"
+description = "Consulta `callgraph`. Entrega: consultar o grafo de chamadas de métodos quando ele existir. Objetivo: eu veja chamadores sem confundir ausência de dado com ausência de chamada."
+verify = "Quando o agente roda `callgraph <projeto> <módulo>`: a saída traz o cabeçalho de FR-5, o `motivo` e o `comando_sugerido` do fato, nunca saída vazia, com código 0."
+covers = ["R1", "R5"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "3-4-consulta-callgraph"

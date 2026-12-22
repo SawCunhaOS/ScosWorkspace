@@ -1,0 +1,241 @@
+# Stories do Epic 3, na ordem de construção. Migrado de epics.md (v6).
+
+[[entry]]
+id = 1
+type = "story"
+title = "Corrigir a inicialização do `RedisConnectionFactory`"
+description = "Corrigir a inicialização do `RedisConnectionFactory`. Entrega: o módulo inicialize sem NPE. Objetivo: poder habilitar `jdempotent` sem workaround."
+verify = "Quando o módulo inicializa usando `RedisConnectionFactory` do Spring Boot em vez de montar `RedisSentinelConfiguration` hardcoded: a inicialização não lança NPE em `getSentinel()`."
+covers = ["R9"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "3-1-corrigir-a-inicialização-do-redisconnectionfactory"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Migrar hashing de MD5 para SHA-256"
+description = "Migrar hashing de MD5 para SHA-256. Entrega: hashing criptograficamente mais forte. Objetivo: reduzir risco de colisão de hex."
+verify = "Quando a migração é concluída: o hashing usa SHA-256 via enum `CryptographyAlgorithm` e a formatação hex usa `HexFormat.of().formatHex()`."
+covers = ["R5", "R18"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "3-2-migrar-hashing-de-md5-para-sha-256"
+
+[[entry]]
+id = 3
+type = "story"
+title = "Resolver campos anotados em toda a hierarquia de classes"
+description = "Resolver campos anotados em toda a hierarquia de classes. Entrega: todos os campos anotados componham a chave. Objetivo: não ter colisão por campo herdado ignorado."
+verify = "Quando a chave é composta: a resolução percorre toda a hierarquia (não apenas `getDeclaredFields()`)."
+covers = ["R6"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "3-3-resolver-campos-anotados-em-toda-a-hierarquia-de-classes"
+
+[[entry]]
+id = 4
+type = "story"
+title = "Registrar `IdempotentAspect` sem duplicidade e sem `ThreadLocal`"
+description = "Registrar `IdempotentAspect` sem duplicidade e sem `ThreadLocal`. Entrega: o aspecto não duplique bean quando há mais de um ponto de registro, e não use `ThreadLocal` para `MessageDigest`. Objetivo: evitar NPE latente sob carga com virtual threads."
+verify = "Quando `IdempotentAspect` é registrado com `@ConditionalOnMissingBean`: apenas um bean existe."
+covers = ["R13", "R18"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "3-4-registrar-idempotentaspect-sem-duplicidade-e-sem-threadlocal"
+
+[[entry]]
+id = 5
+type = "story"
+title = "Tornar a aquisição do lock atômica (`tryAcquire`/`Lease`)"
+description = "Tornar a aquisição do lock atômica (`tryAcquire`/`Lease`). Entrega: a segunda chamada responda `409 IN_PROGRESS` em vez de `null` silencioso. Objetivo: saber que já existe processamento em curso."
+verify = "Quando a aquisição do lock passa a usar `tryAcquire(key, payloadHash, ttl) → Lease` atômico (Lua script), substituindo `contains → store → setResponse`: a segunda chamada responde `409 IN_PROGRESS`."
+covers = ["R2", "R18"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "3-5-tornar-a-aquisição-do-lock-atômica-tryacquire-lease"
+
+[[entry]]
+id = 6
+type = "story"
+title = "Detectar colisão de payload sob a mesma chave"
+description = "Detectar colisão de payload sob a mesma chave. Entrega: duas requisições distintas com a mesma chave mas payload diferente respondam `422 PAYLOAD_MISMATCH`. Objetivo: não receber por engano a resposta cacheada de outra requisição."
+verify = "Quando a segunda chega: a resposta é `422 PAYLOAD_MISMATCH` em vez da resposta cacheada compartilhada."
+covers = ["R1"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "3-6-detectar-colisão-de-payload-sob-a-mesma-chave"
+
+[[entry]]
+id = 7
+type = "story"
+title = "Garantir fail-open com circuit breaker quando o Redis está indisponível"
+description = "Garantir fail-open com circuit breaker quando o Redis está indisponível. Entrega: a indisponibilidade do Redis nunca bloqueie minha requisição de negócio. Objetivo: não sofrer indisponibilidade em cascata por causa do cache de idempotência."
+verify = "Quando o circuit breaker (`io.github.resilience4j:resilience4j-spring-boot4:2.4.0`, `optional=true`) detecta via `slow-call-duration-threshold` respeitando `spring.data.redis.timeout`: a requisição de negócio prossegue sem bloqueio (nunca `FAIL_CLOSED`)."
+covers = ["R4", "R18"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "3-7-garantir-fail-open-com-circuit-breaker-quando-o-redis-está-i"
+
+[[entry]]
+id = 8
+type = "story"
+title = "Tornar a política de falha por exceção de negócio declarável por método"
+description = "Tornar a política de falha por exceção de negócio declarável por método. Entrega: escolher entre `RELEASE` (permite retry) e `KEEP_FAILED` (evita duplicar efeito colateral). Objetivo: adequar o comportamento ao meu caso de uso."
+verify = "Quando a execução lança exceção de negócio: o erro é gravado como resultado (chave não é removida)."
+covers = ["R10"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "3-8-tornar-a-política-de-falha-por-exceção-de-negócio-declarável"
+
+[[entry]]
+id = 9
+type = "story"
+title = "Posicionar o aspecto de idempotência fora do escopo transacional"
+description = "Posicionar o aspecto de idempotência fora do escopo transacional. Entrega: um rollback de transação não deixe a chave de idempotência órfã no Redis. Objetivo: não bloquear indevidamente uma nova tentativa legítima."
+verify = "Quando o `@Order` do aspecto está fora do escopo do `@Transactional`: a chave não fica presa no Redis após o rollback."
+covers = ["R11"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "3-9-posicionar-o-aspecto-de-idempotência-fora-do-escopo-transaci"
+
+[[entry]]
+id = 10
+type = "story"
+title = "Tornar o namespace de prefixo de chave configurável"
+description = "Tornar o namespace de prefixo de chave configurável. Entrega: configurar o namespace via propriedade Spring. Objetivo: não colidir chaves entre aplicações diferentes."
+verify = "Quando o namespace passa a ser obrigatório e configurável via propriedade Spring: a aplicação falha de forma explícita (não silenciosa) se o namespace não for configurado."
+covers = ["R12"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "3-10-tornar-o-namespace-de-prefixo-de-chave-configurável"
+
+[[entry]]
+id = 11
+type = "story"
+title = "Expor métricas de idempotência"
+description = "Expor métricas de idempotência. Entrega: métricas de acerto/colisão/degradação. Objetivo: detectar problemas como cliente gerando chave dentro do laço de retry."
+verify = "Quando `IdempotencyMetrics` é implementado (no-op por padrão, Micrometer condicional): as métricas `idempotency.acquired`, `.hit`, `.in_progress`, `.mismatch`, `.backend_error`, `.degraded` (gauge 0/1) e `.degraded.transitions` (counter) são expostas corretamente."
+covers = ["R7"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "3-11-expor-métricas-de-idempotência"
+
+[[entry]]
+id = 12
+type = "story"
+title = "Introduzir `IdempotencyKeyResolver` com composição de chave declarativa"
+description = "Introduzir `IdempotencyKeyResolver` com composição de chave declarativa. Entrega: selecionar explicitamente os campos via `@JdempotentProperty`, com serialização canônica. Objetivo: ter uma chave determinística independente da ordem dos campos."
+verify = "Quando a chave é composta via `IdempotencyKeyResolver` usando serialização canônica (`TreeMap`): a chave resultante é determinística e `@JdempotentId` deixa de compor a chave."
+covers = ["R8"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "3-12-introduzir-idempotencykeyresolver-com-composição-de-chave-de"
+
+[[entry]]
+id = 13
+type = "story"
+title = "Suportar header `Idempotency-Key` como fonte de chave"
+description = "Suportar header `Idempotency-Key` como fonte de chave. Entrega: enviar minha própria chave de idempotência via header. Objetivo: controlar a chave sem depender só dos campos do corpo."
+verify = "Quando `@JdempotentResource(keySource=HEADER_THEN_FIELDS, headerName=\"Idempotency-Key\", onMismatch=CONFLICT)` está configurado: a precedência é header → campos anotados → hash, e `X-Request-ID` nunca é reutilizado para esse fim."
+covers = ["R3"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "3-13-suportar-header-idempotency-key-como-fonte-de-chave"
+
+[[entry]]
+id = 14
+type = "story"
+title = "Migrar configuração para `@ConfigurationProperties`"
+description = "Migrar configuração para `@ConfigurationProperties`. Entrega: propriedades tipadas e centralizadas. Objetivo: não depender de `@Value` solto nem de propriedades mortas."
+verify = "Quando a migração para `@ConfigurationProperties` é concluída: propriedades mortas são removidas e o `EnvironmentPostProcessor` passa a executar corretamente."
+covers = ["R14"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "3-14-migrar-configuração-para-configurationproperties"
+
+[[entry]]
+id = 15
+type = "story"
+title = "Corrigir TTL e `equals`/`hashCode`"
+description = "Corrigir TTL e `equals`/`hashCode`. Entrega: o TTL configurado seja sempre respeitado e que os objetos de requisição tenham `equals`/`hashCode` corretos. Objetivo: eliminar comportamento inconsistente entre construtores."
+verify = "Quando a correção é aplicada: todos os construtores respeitam o TTL."
+covers = ["R15"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "3-15-corrigir-ttl-e-equals-hashcode"
+
+[[entry]]
+id = 16
+type = "story"
+title = "Adicionar allowlist de tipos no `PolymorphicRedisSerializer`"
+description = "Adicionar allowlist de tipos no `PolymorphicRedisSerializer`. Entrega: apenas tipos permitidos sejam desserializados do Redis. Objetivo: eliminar o risco de desserialização de tipo arbitrário."
+verify = "Quando a allowlist de tipos permitidos é aplicada: tipos fora da allowlist são rejeitados antes da desserialização."
+covers = ["R16"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "3-16-adicionar-allowlist-de-tipos-no-polymorphicredisserializer"
+
+[[entry]]
+id = 17
+type = "story"
+title = "Substituir construtores telescópicos por builder e documentar o princípio de design"
+description = "Substituir construtores telescópicos por builder e documentar o princípio de design. Entrega: uma API fluente (builder) e um README claro sobre a garantia real. Objetivo: não instanciar construtores longos nem confiar só no Redis como barreira."
+verify = "Quando são substituídos por builder: a configuração do módulo passa a usar a API fluente."
+covers = ["R17", "R19"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "3-17-substituir-construtores-telescópicos-por-builder-e-documenta"
+
+[[entry]]
+id = 18
+type = "story"
+title = "Separar testes unitários e de integração do `jdempotent` e falhar cedo com Redis mal configurado"
+description = "Separar testes unitários e de integração do `jdempotent` e falhar cedo com Redis mal configurado. Entrega: testes unitários e de integração separados por sufixo `*ITTest`, com teste de fail-fast para configuração de Redis inválida. Objetivo: rodar `mvn test` sem subir Docker."
+verify = "Quando `mvn test` roda no `jdempotent`, ou o contexto sobe com configuração de Redis malformada: só testes unitários rodam, e o contexto falha com causa identificável."
+covers = ["R18"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "3-18-qualidade-de-teste-do-jdempotent-redis"
+
+[[entry]]
+id = 19
+type = "story"
+title = "Cobrir as três topologias de Redis, com concorrência e throughput informativo"
+description = "Cobrir as três topologias de Redis, com concorrência e throughput informativo. Entrega: testes parametrizados para Standalone, Sentinel e Cluster, com fail-fast nas três e medição informativa de throughput. Objetivo: confiar no contrato `tryAcquire` em qualquer topologia."
+verify = "Quando chamadas concorrentes usam a mesma chave em cada topologia: o contrato `tryAcquire` se mantém, e o throughput é registrado sem piso mínimo."
+covers = ["R18"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "3-19-topologia-redis-parametrizada-concorrencia-e-throughput"
+
+[[entry]]
+id = 20
+type = "story"
+title = "Corrigir herança do `@JdempotentId` e ampliar cobertura de anotações"
+description = "Corrigir herança do `@JdempotentId` e ampliar cobertura de anotações. Entrega: as anotações de contrato do `jdempotent` funcionem em herança e tenham teste para as combinações reais de uso. Objetivo: eliminar falhas silenciosas nesse contrato."
+verify = "Quando um campo `@JdempotentId` declarado em superclasse passa pelo aspecto: o campo recebe o valor gerado."
+covers = ["R6", "R8"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "3-20-corrigir-heranca-do-jdempotentid-e-ampliar-cobertura-de-anotacoes"

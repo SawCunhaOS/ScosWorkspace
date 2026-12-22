@@ -32,9 +32,9 @@ roda de dentro do repo relevante (`cd SawCunhaOS-Foundation && mvn ...`).
 ```mermaid
 graph TD
     subgraph WS["SCOS/  —  repo git próprio (SawCunhaOS/ScosWorkspace)"]
-        CLAUDE[".claude/skills/<br/>60 skills — scos-map + 59 do BMAD"]
-        BMADDIR["_bmad/<br/>instalação BMAD Method v6.11.0<br/>(core, bmm, tea, custom)"]
-        OUT["_bmad-output/<br/>artefatos gerados, uma subpasta<br/>por projeto (hoje: SawCunhaOS-Foundation/)"]
+        CLAUDE[".claude/skills/<br/>39 skills — 3 do scos-map + 36 do BMAD"]
+        BMADDIR["_bmad/<br/>instalação BMAD Method v7.2.1<br/>(core-tools, method, tea)"]
+        OUT["_bmad-output/<br/>artefatos gerados, uma pasta<br/>initiative-* por projeto"]
         WSMAP[".scos-map/workspace.json<br/>índice agregado + conflitos entre repos"]
     end
 
@@ -58,9 +58,9 @@ graph TD
 
 | Diretório | É rastreado por este repo? | Conteúdo |
 |---|---|---|
-| `.claude/skills/` | sim | Skills do Claude Code: `scos-map` + 59 skills do BMAD Method |
-| `_bmad/` | sim | Instalação do BMAD Method v6.11.0 (módulos `core`, `bmm`, `tea`, `custom`) |
-| `_bmad-output/` | sim | Artefatos gerados pelo BMAD, uma subpasta por projeto (`<projeto>/planning-artifacts/`, `specs/`, `implementation-artifacts/`, `test-artifacts/`) — hoje só `SawCunhaOS-Foundation/`. Os repos de produto não guardam artefatos BMAD |
+| `.claude/skills/` | sim | Skills do Claude Code: 3 do `scos-map` + 36 do BMAD Method |
+| `_bmad/` | sim | Instalação do BMAD Method v7.2.1 (módulos `core-tools`, `method`, `tea`) |
+| `_bmad-output/` | sim | Artefatos do BMAD, uma pasta `initiative-<slug>/` por projeto (PRD, arquitetura, `tickets/` com epics e stories, `archive-v6/`), mais `backlog/` e `archive/`. Os repos de produto não guardam artefatos BMAD |
 | `.scos-map/` | sim | Índice estrutural agregado do workspace — ver seção dedicada abaixo |
 | `sawcunha-open-system-bom/` | **não** (repo próprio) | BOM de versões |
 | `SawCunhaOS-Foundation/` | **não** (repo próprio) | Biblioteca fundacional Java |
@@ -80,20 +80,15 @@ workspace).
 
 ## Ferramentas de IA instaladas aqui
 
-- **Claude Code skills** (`.claude/skills/`) — 60 skills, das quais 59 são o
-  conjunto padrão do BMAD Method (agentes de PM/arquiteto/dev/analista,
-  workflows de PRD/arquitetura/stories/review/retro/teste) e uma é
-  `scos-map`, específica deste workspace (ver abaixo).
-- **BMAD Method** (`_bmad/`) — v6.11.0, instalado com os módulos `core`,
-  `bmm` (BMad Method), `tea` (Test Architect Enterprise) e `custom`. Config em
-  `_bmad/config.toml` / `_bmad/config.user.toml`; manifesto de instalação em
-  `_bmad/_config/manifest.yaml`.
-- **Saída do BMAD** (`_bmad-output/<projeto>/`) — histórico real de specs,
-  planejamento e artefatos de implementação/teste já produzidos trabalhando
-  nos repos acima, uma subpasta por projeto (ex.:
-  `SawCunhaOS-Foundation/implementation-artifacts/epic-2-retro-2026-08-29.md`,
-  dezenas de `<epic>-<story>-<slug>.md` de implementação). Só o workspace
-  guarda artefatos BMAD; os antigos do Flow estão no histórico git dele
+- **Claude Code skills** (`.claude/skills/`) — 39 skills: 36 do BMAD Method e 3
+  deste workspace (`scos-map`, `scos-map-build` e `scos-query`, ver abaixo).
+- **BMAD Method** (`_bmad/`) — v7.2.1, com os módulos `core-tools`, `method` e
+  `tea` (Test Architect). Comece pela skill `bmad`. A configuração do time fica em
+  `_bmad/custom/`; as versões das skills, em `skills-lock.json`. Para atualizar:
+  `npx bmad-method update`.
+- **Saída do BMAD** (`_bmad-output/initiative-<slug>/`) — PRD, arquitetura, epics
+  e stories de cada projeto. Só o workspace guarda artefatos BMAD; os antigos do
+  Flow estão no histórico git dele
   (`git -C SawCunhaOS-Flow show e56929b^:_bmad-output/<arquivo>`).
 
 ## Foco: a skill `scos-map`
