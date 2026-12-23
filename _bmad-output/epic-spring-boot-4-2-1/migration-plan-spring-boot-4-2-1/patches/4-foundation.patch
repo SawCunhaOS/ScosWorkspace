@@ -1,0 +1,76 @@
+diff --git a/jdempotent/pom.xml b/jdempotent/pom.xml
+index aec314d..835e400 100644
+--- a/jdempotent/pom.xml
++++ b/jdempotent/pom.xml
+@@ -254,6 +254,11 @@
+             <groupId>io.rest-assured</groupId>
+             <artifactId>spring-mock-mvc</artifactId>
+             <scope>test</scope>
++        </dependency>
++        <dependency>
++            <groupId>io.rest-assured</groupId>
++            <artifactId>json-path-gpath</artifactId>
++            <scope>test</scope>
+         </dependency>
+ 
+     </dependencies>
+@@ -296,7 +301,7 @@
+             <plugin>
+                 <groupId>org.apache.maven.plugins</groupId>
+                 <artifactId>maven-failsafe-plugin</artifactId>
+-                <version>3.5.4</version>
++                <version>3.7.0</version>
+                 <configuration>
+                     <includes>
+                         <include>**/*ITTest.java</include>
+diff --git a/pom.xml b/pom.xml
+index 3349542..acfa8ae 100644
+--- a/pom.xml
++++ b/pom.xml
+@@ -20,7 +20,7 @@
+     <parent>
+         <groupId>br.com.sawcunhaos</groupId>
+         <artifactId>scos-bom</artifactId>
+-        <version>1.4.4-SNAPSHOT</version>
++        <version>1.5.0-SNAPSHOT</version>
+         <relativePath/>
+     </parent>
+ 
+@@ -217,26 +217,17 @@
+             <dependency>
+                 <groupId>br.com.sawcunhaos</groupId>
+                 <artifactId>scos-bom</artifactId>
+-                <version>1.4.4-SNAPSHOT</version>
++                <version>1.5.0-SNAPSHOT</version>
+                 <type>pom</type>
+                 <scope>import</scope>
+             </dependency>
+ 
+-            <!-- Override: querydsl-jpa (3.8.6) e spring-boot-starter-data-redis/lettuce-core (3.6.6)
+-                 pedem versões de reactor-core divergentes do que o scos-bom gerencia (3.8.5), o que
+-                 quebra o enforcer RequireUpperBoundDeps. Fixa na mais alta das duas. -->
+-            <dependency>
+-                <groupId>io.projectreactor</groupId>
+-                <artifactId>reactor-core</artifactId>
+-                <version>3.8.6</version>
+-            </dependency>
+-
+             <!-- ArchUnit: mecanismo de imposição das regras de módulo (AD-5). Gerenciamento de
+                  versão apenas — cada módulo que precisar declara a dependência sem versão. -->
+             <dependency>
+                 <groupId>com.tngtech.archunit</groupId>
+                 <artifactId>archunit-junit5</artifactId>
+-                <version>1.5.0</version>
++                <version>1.5.1</version>
+                 <scope>test</scope>
+             </dependency>
+         </dependencies>
+@@ -249,7 +240,7 @@
+         <dependency>
+             <groupId>com.github.spotbugs</groupId>
+             <artifactId>spotbugs-annotations</artifactId>
+-            <version>4.9.8</version>
++            <version>4.10.5</version>
+             <scope>provided</scope>
+         </dependency>
+     </dependencies>

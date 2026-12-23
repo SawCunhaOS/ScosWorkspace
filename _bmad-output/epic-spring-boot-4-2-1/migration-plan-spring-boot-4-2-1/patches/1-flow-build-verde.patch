@@ -1,0 +1,140 @@
+diff --git a/etc/infra/docker-compose-redis.yml b/etc/infra/docker-compose-redis.yml
+index 3edb709..743fac0 100644
+--- a/etc/infra/docker-compose-redis.yml
++++ b/etc/infra/docker-compose-redis.yml
+@@ -7,7 +7,6 @@ services:
+   redis:
+     image: redis:8.10.1-alpine
+     hostname: redis
+-    container_name: redis-standalone
+     deploy:
+       resources:
+         limits:
+diff --git a/organization/flow-organization-boot/src/main/resources/application-dev.yml b/organization/flow-organization-boot/src/main/resources/application-dev.yml
+index 42647e4..3042359 100644
+--- a/organization/flow-organization-boot/src/main/resources/application-dev.yml
++++ b/organization/flow-organization-boot/src/main/resources/application-dev.yml
+@@ -50,11 +50,10 @@ scos:
+     key-prefix: 'api::'
+     time-to-live: 12000000
+     timeout: 5000ms
+-    port: 26379
++    host: localhost
++    port: 6379
+     database: 0
+-    master: scos_master
+     password: scos#2026
+-    sentinels: localhost:26379
+   privacy:
+     enabled: true
+     strict: false
+diff --git a/organization/flow-organization-boot/src/main/resources/application.yml b/organization/flow-organization-boot/src/main/resources/application.yml
+index 713759a..8affb18 100644
+--- a/organization/flow-organization-boot/src/main/resources/application.yml
++++ b/organization/flow-organization-boot/src/main/resources/application.yml
+@@ -53,8 +53,7 @@ scos:
+     port: ${SCOS_CACHE_PORT}
+     database: ${SCOS_CACHE_DATABASE}
+     password: ${SCOS_CACHE_PASSWORD}
+-    master: ${SCOS_CACHE_MASTER}
+-    sentinels: ${SCOS_CACHE_SENTINELS}
++    host: ${SCOS_CACHE_HOST}
+   privacy:
+     enabled: ${SCOS_PRIVACY_ENABLED}
+     strict: ${SCOS_PRIVACY_STRICT}
+diff --git a/organization/flow-organization-boot/src/main/resources/bootstrap.yml b/organization/flow-organization-boot/src/main/resources/bootstrap.yml
+index 90c4fd3..78058ce 100644
+--- a/organization/flow-organization-boot/src/main/resources/bootstrap.yml
++++ b/organization/flow-organization-boot/src/main/resources/bootstrap.yml
+@@ -61,9 +61,7 @@ spring:
+       port: ${scos.cache.port}
+       password: ${scos.cache.password}
+       timeout: ${scos.cache.timeout}
+-      sentinel:
+-        master: ${scos.cache.master}
+-        nodes: ${scos.cache.sentinels}
++      host: ${scos.cache.host}
+         
+   datasource:
+     url: ${scos.datasource.url}
+@@ -198,6 +196,7 @@ scos:
+       default-schema: ${scos.audit.liquibase.default-schema}
+   jdempotent:
+     enabled: true
++    namespace: scos_organization
+     cache:
+       redis:
+         expirationTimeHour: ${scos.jdempotent.expiration-time-hour}
+diff --git a/organization/flow-organization-boot/src/test/java/br/com/sawcunhaos/organization/boot/infrastructure/ScosOrganizationTestUtil.java b/organization/flow-organization-boot/src/test/java/br/com/sawcunhaos/organization/boot/infrastructure/ScosOrganizationTestUtil.java
+index ae3abd0..a7dab2c 100644
+--- a/organization/flow-organization-boot/src/test/java/br/com/sawcunhaos/organization/boot/infrastructure/ScosOrganizationTestUtil.java
++++ b/organization/flow-organization-boot/src/test/java/br/com/sawcunhaos/organization/boot/infrastructure/ScosOrganizationTestUtil.java
+@@ -60,11 +60,20 @@ public class ScosOrganizationTestUtil extends ScosOrganizationWiremockUtil {
+ 
+     protected static final ComposeContainer COMPOSE_CONTAINER_REDIS = new ComposeContainer(
+             new File("../../etc/infra/docker-compose-redis.yml")
+-    ).withBuild(true);
++    ).withBuild(true)
++            .withEnv("REDIS_PASSWORD", "scos#2026");
+ 
+     protected static final ComposeContainer COMPOSE_CONTAINER_POSTGRESQL = new ComposeContainer(
+             new File("../../etc/infra/docker-compose-database.yml")
+-    ).withBuild(true);
++    ).withBuild(true)
++            .withEnv("POSTGRES_USER", "scos")
++            .withEnv("POSTGRES_PASSWORD", "scos#2026")
++            .withEnv("POSTGRES_DB", "scos")
++            .withEnv("APP_DB_USER", "scos")
++            .withEnv("APP_DB_PASSWORD", "scos#2026")
++            .withEnv("KC_DB_USER", "keycloak")
++            .withEnv("KC_DB_PASSWORD", "scos#2026")
++            .withEnv("KC_DB_NAME", "keycloak");
+ 
+     static {
+         COMPOSE_CONTAINER_REDIS.start();
+diff --git a/organization/flow-organization-boot/src/test/resources/application-test.yml b/organization/flow-organization-boot/src/test/resources/application-test.yml
+index 089523f..fa70b22 100644
+--- a/organization/flow-organization-boot/src/test/resources/application-test.yml
++++ b/organization/flow-organization-boot/src/test/resources/application-test.yml
+@@ -61,11 +61,10 @@ scos:
+     key-prefix: 'api::'
+     time-to-live: 12000000
+     timeout: 5000ms
+-    port: 26379
++    host: localhost
++    port: 6379
+     database: 0
+-    master: scos_master
+     password: scos#2026
+-    sentinels: localhost:26379
+   privacy:
+     enabled: true
+     strict: false
+diff --git a/pom.xml b/pom.xml
+index e76265f..1637bf4 100644
+--- a/pom.xml
++++ b/pom.xml
+@@ -122,7 +122,22 @@
+             <dependency>
+                 <groupId>com.google.errorprone</groupId>
+                 <artifactId>error_prone_annotations</artifactId>
+-                <version>2.48.0</version>
++                <version>2.50.0</version>
++            </dependency>
++            <dependency>
++                <groupId>io.projectreactor</groupId>
++                <artifactId>reactor-core</artifactId>
++                <version>3.8.7</version>
++            </dependency>
++            <dependency>
++                <groupId>com.squareup.okio</groupId>
++                <artifactId>okio</artifactId>
++                <version>3.6.0</version>
++            </dependency>
++            <dependency>
++                <groupId>com.google.protobuf</groupId>
++                <artifactId>protobuf-java</artifactId>
++                <version>4.35.1</version>
+             </dependency>
+ 
+             <dependency>
