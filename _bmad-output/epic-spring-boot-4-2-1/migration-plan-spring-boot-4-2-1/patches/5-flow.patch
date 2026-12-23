@@ -1,0 +1,292 @@
+diff --git a/audit/flow-audit-resources/pom.xml b/audit/flow-audit-resources/pom.xml
+index 10c708a..5e29f9b 100644
+--- a/audit/flow-audit-resources/pom.xml
++++ b/audit/flow-audit-resources/pom.xml
+@@ -36,7 +36,7 @@
+             <plugin>
+                 <groupId>org.liquibase</groupId>
+                 <artifactId>liquibase-maven-plugin</artifactId>
+-                <version>5.0.1</version>
++                <version>5.0.5</version>
+                 <configuration>
+                     <propertyFile>src/main/resources/liquibase.properties</propertyFile>
+                 </configuration>
+diff --git a/geotemporal/flow-geotemporal-resources/pom.xml b/geotemporal/flow-geotemporal-resources/pom.xml
+index 9ec397c..c23dd61 100644
+--- a/geotemporal/flow-geotemporal-resources/pom.xml
++++ b/geotemporal/flow-geotemporal-resources/pom.xml
+@@ -23,7 +23,7 @@
+             <plugin>
+                 <groupId>org.liquibase</groupId>
+                 <artifactId>liquibase-maven-plugin</artifactId>
+-                <version>5.0.1</version>
++                <version>5.0.5</version>
+                 <configuration>
+                     <propertyFile>src/main/resources/liquibase.properties</propertyFile>
+                 </configuration>
+diff --git a/infrastructure/pom.xml b/infrastructure/pom.xml
+index e0755e9..49d1fa0 100644
+--- a/infrastructure/pom.xml
++++ b/infrastructure/pom.xml
+@@ -52,7 +52,7 @@
+ 
+         <dependency>
+             <groupId>io.hypersistence</groupId>
+-            <artifactId>hypersistence-utils-hibernate-71</artifactId>
++            <artifactId>hypersistence-utils-hibernate-73</artifactId>
+         </dependency>
+ 
+         <dependency>
+@@ -60,12 +60,8 @@
+             <artifactId>micrometer-registry-prometheus</artifactId>
+         </dependency>
+         <dependency>
+-            <groupId>io.micrometer</groupId>
+-            <artifactId>micrometer-tracing-bridge-otel</artifactId>
+-        </dependency>
+-        <dependency>
+-            <groupId>io.opentelemetry</groupId>
+-            <artifactId>opentelemetry-exporter-zipkin</artifactId>
++            <groupId>org.springframework.boot</groupId>
++            <artifactId>spring-boot-starter-opentelemetry</artifactId>
+         </dependency>
+ 
+         <dependency>
+diff --git a/organization/flow-organization-boot/src/main/resources/bootstrap.yml b/organization/flow-organization-boot/src/main/resources/bootstrap.yml
+index 78058ce..abaf187 100644
+--- a/organization/flow-organization-boot/src/main/resources/bootstrap.yml
++++ b/organization/flow-organization-boot/src/main/resources/bootstrap.yml
+@@ -45,8 +45,6 @@ spring:
+   cloud:
+     config:
+       enabled: false
+-    compatibility-verifier:
+-      enabled: false
+   cache:
+     enabled: ${scos.cache.enable:true}
+     type: redis
+@@ -109,9 +107,6 @@ spring:
+           in_clause_parameter_padding: true
+           plan_cache_max_size: 4096
+           fail_on_pagination_over_collection_fetch: true
+-  mvc:
+-    pathmatch:
+-      matching-strategy: ant-path-matcher
+   security:
+     oauth2:
+       client:
+@@ -130,6 +125,10 @@ spring:
+           issuer-uri: ${scos.security.keycloak.issuer-uri}
+ 
+ management:
++  otlp:
++    metrics:
++      export:
++        enabled: false
+   server:
+     port: 9081
+   endpoints:
+diff --git a/organization/flow-organization-domain/pom.xml b/organization/flow-organization-domain/pom.xml
+index 1c9aeae..f9d1804 100644
+--- a/organization/flow-organization-domain/pom.xml
++++ b/organization/flow-organization-domain/pom.xml
+@@ -80,7 +80,7 @@
+ 
+         <dependency>
+             <groupId>io.hypersistence</groupId>
+-            <artifactId>hypersistence-utils-hibernate-71</artifactId>
++            <artifactId>hypersistence-utils-hibernate-73</artifactId>
+         </dependency>
+ 
+         <dependency>
+diff --git a/organization/flow-organization-grpc-boot/src/main/resources/bootstrap.yml b/organization/flow-organization-grpc-boot/src/main/resources/bootstrap.yml
+index 61b4ed1..6a018c2 100644
+--- a/organization/flow-organization-grpc-boot/src/main/resources/bootstrap.yml
++++ b/organization/flow-organization-grpc-boot/src/main/resources/bootstrap.yml
+@@ -31,8 +31,6 @@ spring:
+   cloud:
+     config:
+       enabled: false
+-    compatibility-verifier:
+-      enabled: false
+   datasource:
+     url: ${scos.datasource.url}
+     username: ${scos.datasource.username}
+@@ -100,10 +98,11 @@ spring:
+           in_clause_parameter_padding: true
+           plan_cache_max_size: 4096
+           fail_on_pagination_over_collection_fetch: true
+-  mvc:
+-    pathmatch:
+-      matching-strategy: ant-path-matcher
+ management:
++  otlp:
++    metrics:
++      export:
++        enabled: false
+   server:
+     port: 9091
+   endpoints:
+diff --git a/organization/flow-organization-resources/pom.xml b/organization/flow-organization-resources/pom.xml
+index 76c96b5..e202d11 100644
+--- a/organization/flow-organization-resources/pom.xml
++++ b/organization/flow-organization-resources/pom.xml
+@@ -23,7 +23,7 @@
+             <plugin>
+                 <groupId>org.liquibase</groupId>
+                 <artifactId>liquibase-maven-plugin</artifactId>
+-                <version>5.0.1</version>
++                <version>5.0.5</version>
+                 <configuration>
+                     <propertyFile>src/main/resources/liquibase.properties</propertyFile>
+                 </configuration>
+diff --git a/pom.xml b/pom.xml
+index 1637bf4..efb0dc9 100644
+--- a/pom.xml
++++ b/pom.xml
+@@ -30,7 +30,7 @@
+     <parent>
+         <groupId>br.com.sawcunhaos</groupId>
+         <artifactId>scos-bom</artifactId>
+-        <version>1.4.4-SNAPSHOT</version>
++        <version>1.5.0-SNAPSHOT</version>
+         <relativePath/>
+     </parent>
+ 
+@@ -108,38 +108,6 @@
+                 <scope>import</scope>
+             </dependency>
+ 
+-            <dependency>
+-                <groupId>org.springframework.kafka</groupId>
+-                <artifactId>spring-kafka-bom</artifactId>
+-                <version>4.1.1</version>
+-                <type>pom</type>
+-                <scope>import</scope>
+-            </dependency>
+-
+-            <!-- Convergência de dependência (enforcer RequireUpperBoundDeps):
+-                 grpc-stub traz error_prone_annotations 2.45.0 (nearest), mas guava (2.47.0)
+-                 e gson (2.48.0) trazem versões maiores. Fixa no máximo da árvore. -->
+-            <dependency>
+-                <groupId>com.google.errorprone</groupId>
+-                <artifactId>error_prone_annotations</artifactId>
+-                <version>2.50.0</version>
+-            </dependency>
+-            <dependency>
+-                <groupId>io.projectreactor</groupId>
+-                <artifactId>reactor-core</artifactId>
+-                <version>3.8.7</version>
+-            </dependency>
+-            <dependency>
+-                <groupId>com.squareup.okio</groupId>
+-                <artifactId>okio</artifactId>
+-                <version>3.6.0</version>
+-            </dependency>
+-            <dependency>
+-                <groupId>com.google.protobuf</groupId>
+-                <artifactId>protobuf-java</artifactId>
+-                <version>4.35.1</version>
+-            </dependency>
+-
+             <dependency>
+                 <groupId>br.com.sawcunhaos.flow</groupId>
+                 <artifactId>infrastructure</artifactId>
+@@ -166,17 +134,17 @@
+                 <plugin>
+                     <groupId>org.apache.maven.plugins</groupId>
+                     <artifactId>maven-surefire-plugin</artifactId>
+-                    <version>3.5.4</version>
++                    <version>3.7.0</version>
+                 </plugin>
+                 <plugin>
+                     <groupId>org.apache.maven.plugins</groupId>
+                     <artifactId>maven-failsafe-plugin</artifactId>
+-                    <version>3.2.5</version>
++                    <version>3.7.0</version>
+                 </plugin>
+                 <plugin>
+                     <groupId>org.openapitools</groupId>
+                     <artifactId>openapi-generator-maven-plugin</artifactId>
+-                    <version>7.17.0</version>
++                    <version>7.28.0</version>
+                 </plugin>
+             </plugins>
+         </pluginManagement>
+diff --git a/security/flow-security-grpc-proto/pom.xml b/security/flow-security-grpc-proto/pom.xml
+index dfd269d..fdfafac 100644
+--- a/security/flow-security-grpc-proto/pom.xml
++++ b/security/flow-security-grpc-proto/pom.xml
+@@ -16,10 +16,6 @@
+         <maven.compiler.source>25</maven.compiler.source>
+         <maven.compiler.target>25</maven.compiler.target>
+         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+-
+-        <!-- Versões alinhadas com spring-grpc-dependencies 1.0.3 -->
+-        <grpc.version>1.81.0</grpc.version>
+-        <protobuf.version>4.34.2</protobuf.version>
+     </properties>
+ 
+     <dependencies>
+diff --git a/security/flow-security-starter/pom.xml b/security/flow-security-starter/pom.xml
+index 1358fc3..8ae4af6 100644
+--- a/security/flow-security-starter/pom.xml
++++ b/security/flow-security-starter/pom.xml
+@@ -130,7 +130,7 @@
+ 
+         <dependency>
+             <groupId>io.hypersistence</groupId>
+-            <artifactId>hypersistence-utils-hibernate-71</artifactId>
++            <artifactId>hypersistence-utils-hibernate-73</artifactId>
+         </dependency>
+ 
+         <dependency>
+@@ -138,12 +138,8 @@
+             <artifactId>micrometer-registry-prometheus</artifactId>
+         </dependency>
+         <dependency>
+-            <groupId>io.micrometer</groupId>
+-            <artifactId>micrometer-tracing-bridge-otel</artifactId>
+-        </dependency>
+-        <dependency>
+-            <groupId>io.opentelemetry</groupId>
+-            <artifactId>opentelemetry-exporter-zipkin</artifactId>
++            <groupId>org.springframework.boot</groupId>
++            <artifactId>spring-boot-starter-opentelemetry</artifactId>
+         </dependency>
+ 
+         <dependency>
+diff --git a/server-fat/src/main/resources/bootstrap.yml b/server-fat/src/main/resources/bootstrap.yml
+index 62633d9..b6f1135 100644
+--- a/server-fat/src/main/resources/bootstrap.yml
++++ b/server-fat/src/main/resources/bootstrap.yml
+@@ -45,8 +45,6 @@ spring:
+   cloud:
+     config:
+       enabled: false
+-    compatibility-verifier:
+-      enabled: false
+   cache:
+     enabled: ${scos.cache.enable:true}
+     type: redis
+@@ -108,9 +106,6 @@ spring:
+           in_clause_parameter_padding: true
+           plan_cache_max_size: 4096
+           fail_on_pagination_over_collection_fetch: true
+-  mvc:
+-    pathmatch:
+-      matching-strategy: ant-path-matcher
+   security:
+     oauth2:
+       client:
+@@ -129,6 +124,10 @@ spring:
+           issuer-uri: ${scos.security.keycloak.issuer-uri}
+ 
+ management:
++  otlp:
++    metrics:
++      export:
++        enabled: false
+   server:
+     port: 9081
+   endpoints:

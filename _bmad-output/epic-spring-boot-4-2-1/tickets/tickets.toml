@@ -1,0 +1,70 @@
+# Stories na ordem de construção. Cada uma tem um repositório alvo.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Flow compila e passa nos testes na versão atual"
+description = "Repositório alvo: `SawCunhaOS-Flow`. O `mvn verify` volta a passar com o Spring Boot 4.1.1, e o resultado vira a referência da atualização."
+verify = "`mvn verify -fae` termina com `BUILD SUCCESS` e 1.193 testes."
+covers = ["REQ-01", "REQ-02", "REQ-03", "REQ-04", "REQ-14"]
+okrs = ["OKR-1"]
+invariants = ["INV-1", "INV-2", "INV-4"]
+after = []
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Flow ganha testes de subida e CI"
+description = "Repositório alvo: `SawCunhaOS-Flow`. As aplicações sem teste de subida passam a ter um, e cada PR passa pelo CI antes do salto de versão. O Saw marca o CI como obrigatório na proteção da branch `develop`."
+verify = "o CI aprova um PR são e reprova um PR com teste quebrado."
+covers = ["REQ-13", "REQ-14", "REQ-18", "REQ-19", "REQ-20"]
+okrs = ["OKR-1"]
+invariants = ["INV-1", "INV-2", "INV-4"]
+after = [1]
+hitl = true
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "BOM 1.5.0 entrega as versões do Spring Boot 4.2.1"
+description = "Repositório alvo: `sawcunha-open-system-bom`. O BOM passa a gerenciar o conjunto de versões ensaiado, e os projetos deixam de fixar versão à mão."
+verify = "`mvn clean install -Dgpg.skip` passa no BOM."
+covers = ["REQ-05", "REQ-06", "REQ-07"]
+invariants = ["INV-1", "INV-3", "INV-4"]
+after = []
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 4
+type = "story"
+title = "Foundation passa em todos os testes no Spring Boot 4.2.1"
+description = "Repositório alvo: `SawCunhaOS-Foundation`. A biblioteca usa o BOM 1.5.0 e passa nos 573 testes. No ensaio, nenhum código de produção mudou."
+verify = "`mvn clean install` termina com `BUILD SUCCESS` e 573 testes."
+covers = ["REQ-08", "REQ-14"]
+okrs = ["OKR-1"]
+invariants = ["INV-1", "INV-2", "INV-3", "INV-4"]
+after = [3]
+hitl = false
+risk = "low"
+refine = true
+
+[[entry]]
+id = 5
+type = "story"
+title = "Flow passa em todos os testes no Spring Boot 4.2.1, com rastreamento por OTLP"
+description = "Repositório alvo: `SawCunhaOS-Flow`. O produto usa o BOM 1.5.0 e envia rastros por OTLP quando há endereço configurado."
+verify = "`mvn clean install` passa, e as três aplicações sobem no perfil `dev` e respondem no endpoint de saúde."
+covers = ["REQ-09", "REQ-10", "REQ-11", "REQ-12", "REQ-14", "REQ-15", "REQ-16", "REQ-17"]
+okrs = ["OKR-1"]
+invariants = ["INV-1", "INV-2", "INV-3", "INV-4"]
+after = [2, 4]
+hitl = false
+risk = "medium"
+refine = true
